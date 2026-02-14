@@ -1,0 +1,224 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+  concurrency: 0
+  issues-exit-code: 1
+
+linters:
+  default: none
+  enable:
+    # Complexity & Readability
+    - gocyclo
+    - gocognit
+    - funlen
+    - nestif
+    - maintidx
+
+    # Code Duplication
+    - dupl
+    - goconst
+
+    # Error Handling
+    - errcheck
+    - errorlint
+    - nilerr
+    - err113
+
+    # Unused/Wasted Code
+    - unparam
+    - wastedassign
+    - ineffassign
+    - unused
+
+    # Naming & Abstractions
+    - predeclared
+    - ireturn
+    - interfacebloat
+    - inamedparam
+
+    # Magic Values
+    - mnd
+
+    # Resource Management
+    - bodyclose
+
+    # Style & Consistency
+    - gocritic
+    - revive
+    - nlreturn
+    - whitespace
+    - tagalign
+
+    # Testing
+    - testifylint
+    - thelper
+    - tparallel
+
+    # Common Bugs & Pitfalls
+    - govet
+    - staticcheck
+    - gosec
+    - unconvert
+    - noctx
+    - contextcheck
+    - durationcheck
+    - makezero
+    - nosprintfhostport
+    - perfsprint
+
+  settings:
+    gocyclo:
+      min-complexity: 15
+
+    gocognit:
+      min-complexity: 20
+
+    funlen:
+      lines: 80
+      statements: 50
+
+    nestif:
+      min-complexity: 4
+
+    maintidx:
+      under: 20
+
+    dupl:
+      threshold: 100
+
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+      ignore-tests: false
+
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+      exclude-functions:
+        - (io.Closer).Close
+
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+
+    mnd:
+      ignored-numbers:
+        - '0'
+        - '1'
+        - '2'
+        - '10'
+        - '100'
+        - '1000'
+      ignored-functions:
+        - 'time.*'
+        - 'context.WithTimeout'
+        - 'context.WithDeadline'
+        - 'make'
+        - 'net.JoinHostPort'
+        - 'strconv.*'
+      ignored-files:
+        - '_test.go'
+
+    ireturn:
+      allow:
+        - error
+        - stdlib
+        - empty
+
+    interfacebloat:
+      max: 5
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - whyNoLint
+        - commentedOutCode
+        - hugeParam
+        - rangeValCopy
+
+    revive:
+      confidence: 0.8
+      rules:
+        - name: var-naming
+        - name: exported
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: indent-error-flow
+        - name: if-return
+        - name: increment-decrement
+        - name: var-declaration
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        - name: unreachable-code
+        - name: redefines-builtin-id
+        - name: dot-imports
+
+    nlreturn:
+      block-size: 3
+
+    whitespace:
+      multi-if: true
+      multi-func: true
+
+    testifylint:
+      enable-all: true
+
+    gosec:
+      tests: true
+
+    perfsprint:
+      int-conversion: true
+      err-error: true
+      errorf: true
+      sprintf1: true
+      strconcat: true
+
+  exclusions:
+    paths:
+      - vendor
+      - testdata
+      - ".*\\.pb\\.go$"
+      - ".*_gen\\.go$"
+
+    rules:
+      - path: ".*_test\\.go$"
+        linters:
+          - funlen
+          - dupl
+          - gocognit
+          - mnd
+          - errcheck
+          - gocritic
+          - revive
+          - err113
+
+      - path: main\.go
+        linters:
+          - gochecknoglobals
+          - wrapcheck
+
+      - text: "cyclomatic complexity .* of func `main` is high"
+        linters:
+          - gocyclo
+          - gocognit
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  new: false
+
+formatters:
+  enable:
+    - gofmt
