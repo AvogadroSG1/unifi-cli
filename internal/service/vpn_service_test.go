@@ -90,3 +90,57 @@ func TestVPNService_List_NoVPNs(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, vpns)
 }
+
+func TestVPNService_Toggle(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/rest/networkconf/vpn001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "vpn001", "name": "Site VPN", "enabled": true, "purpose": "vpn-client"},
+			},
+		})
+	})
+	mux.HandleFunc("PUT /api/s/default/rest/networkconf/vpn001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, false, payload["enabled"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewVPNService(client)
+
+	newState, err := svc.Toggle(ctx, "vpn001")
+	require.NoError(t, err)
+	assert.False(t, newState)
+}
+
+func TestVPNService_SetState(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("PUT /api/s/default/rest/networkconf/vpn001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, true, payload["enabled"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewVPNService(client)
+
+	err := svc.SetState(ctx, "vpn001", true)
+	require.NoError(t, err)
+}

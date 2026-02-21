@@ -2,14 +2,17 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
+	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
 	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
+	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
 
 func newClientsCmd() *cobra.Command {
@@ -22,6 +25,13 @@ func newClientsCmd() *cobra.Command {
 	cmd.AddCommand(newClientsAllCmd())
 	cmd.AddCommand(newClientsBlockedCmd())
 	cmd.AddCommand(newClientsLookupCmd())
+	cmd.AddCommand(newClientsBlockCmd())
+	cmd.AddCommand(newClientsUnblockCmd())
+	cmd.AddCommand(newClientsReconnectCmd())
+	cmd.AddCommand(newClientsAuthorizeGuestCmd())
+	cmd.AddCommand(newClientsUnauthorizeGuestCmd())
+	cmd.AddCommand(newClientsRenameCmd())
+	cmd.AddCommand(newClientsSetIPCmd())
 
 	return cmd
 }
@@ -105,6 +115,433 @@ func newClientsLookupCmd() *cobra.Command {
 
 	cmd.Flags().String("ip", "", "IP address to look up (required)")
 	_ = cmd.MarkFlagRequired("ip")
+
+	return cmd
+}
+
+func newClientsBlockCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "block",
+		Short: "Block a client by MAC address",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				found, _ := svc.LookupByMAC(ctx, mac)
+				details := map[string]string{}
+				if found != nil {
+					details["Name"] = found.Name
+					details["IP"] = found.IP
+				}
+
+				preview := confirm.FormatAction("Block", "client", mac, details)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.Block(ctx, mac); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Client blocked successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of client to block (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newClientsUnblockCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "unblock",
+		Short: "Unblock a client by MAC address",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				found, _ := svc.LookupByMAC(ctx, mac)
+				details := map[string]string{}
+				if found != nil {
+					details["Name"] = found.Name
+					details["IP"] = found.IP
+				}
+
+				preview := confirm.FormatAction("Unblock", "client", mac, details)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.Unblock(ctx, mac); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Client unblocked successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of client to unblock (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newClientsReconnectCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "reconnect",
+		Short: "Force a client to disconnect and reconnect",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				preview := confirm.FormatAction("Reconnect", "client", mac, nil)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.Reconnect(ctx, mac); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Client reconnect initiated.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of client to reconnect (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newClientsAuthorizeGuestCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "authorize-guest",
+		Short: "Authorize a guest client",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			minutes, _ := cmd.Flags().GetInt("minutes")
+			up, _ := cmd.Flags().GetInt("up")
+			down, _ := cmd.Flags().GetInt("down")
+			bytes, _ := cmd.Flags().GetInt("bytes")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				details := map[string]string{
+					"Minutes": fmt.Sprintf("%d", minutes),
+				}
+
+				if up > 0 {
+					details["Up (Kbps)"] = fmt.Sprintf("%d", up)
+				}
+
+				if down > 0 {
+					details["Down (Kbps)"] = fmt.Sprintf("%d", down)
+				}
+
+				if bytes > 0 {
+					details["Bytes (MB)"] = fmt.Sprintf("%d", bytes)
+				}
+
+				preview := confirm.FormatAction("Authorize guest", "client", mac, details)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.AuthorizeGuest(ctx, service.AuthorizeGuestParams{
+					MAC:     mac,
+					Minutes: minutes,
+					Up:      up,
+					Down:    down,
+					Bytes:   bytes,
+				}); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Guest authorized successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of guest client (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().Int("minutes", 0, "Authorization duration in minutes (required)")
+	_ = cmd.MarkFlagRequired("minutes")
+	cmd.Flags().Int("up", 0, "Upload bandwidth limit in Kbps")
+	cmd.Flags().Int("down", 0, "Download bandwidth limit in Kbps")
+	cmd.Flags().Int("bytes", 0, "Data transfer limit in MB")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newClientsUnauthorizeGuestCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "unauthorize-guest",
+		Short: "Remove authorization for a guest client",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				preview := confirm.FormatAction("Unauthorize guest", "client", mac, nil)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.UnauthorizeGuest(ctx, mac); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Guest unauthorized successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of guest client (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newClientsRenameCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "rename",
+		Short: "Rename a client",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			name, _ := cmd.Flags().GetString("name")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			if err := validate.Required("name", name); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				found, _ := svc.LookupByMAC(ctx, mac)
+				details := map[string]string{
+					"New name": name,
+				}
+
+				if found != nil {
+					details["Current name"] = found.Name
+				}
+
+				preview := confirm.FormatAction("Rename", "client", mac, details)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.Rename(ctx, mac, name); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Client renamed successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of client to rename (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().String("name", "", "New name for the client (required)")
+	_ = cmd.MarkFlagRequired("name")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newClientsSetIPCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "set-ip",
+		Short: "Set IP configuration for a client",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			mac, _ := cmd.Flags().GetString("mac")
+			fixedIP, _ := cmd.Flags().GetString("fixed-ip")
+			dnsRecord, _ := cmd.Flags().GetString("dns-record")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.MAC(mac); err != nil {
+				return err
+			}
+
+			if fixedIP != "" {
+				if err := validate.IP(fixedIP); err != nil {
+					return err
+				}
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewClientService(client)
+
+				params := service.SetIPParams{MAC: mac}
+				details := map[string]string{}
+
+				if fixedIP != "" {
+					params.FixedIP = fixedIP
+					details["Fixed IP"] = fixedIP
+				}
+
+				if cmd.Flags().Changed("use-fixedip") {
+					val, _ := cmd.Flags().GetBool("use-fixedip")
+					params.UseFixedIP = &val
+					details["Use fixed IP"] = fmt.Sprintf("%v", val)
+				}
+
+				if dnsRecord != "" {
+					params.DNSRecord = dnsRecord
+					details["DNS record"] = dnsRecord
+				}
+
+				if cmd.Flags().Changed("dns-enabled") {
+					val, _ := cmd.Flags().GetBool("dns-enabled")
+					params.DNSEnabled = &val
+					details["DNS enabled"] = fmt.Sprintf("%v", val)
+				}
+
+				preview := confirm.FormatAction("Set IP", "client", mac, details)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.SetIP(ctx, params); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Client IP configuration updated.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("mac", "", "MAC address of client (required)")
+	_ = cmd.MarkFlagRequired("mac")
+	cmd.Flags().String("fixed-ip", "", "Fixed IP address")
+	cmd.Flags().Bool("use-fixedip", false, "Enable/disable fixed IP")
+	cmd.Flags().String("dns-record", "", "Local DNS record")
+	cmd.Flags().Bool("dns-enabled", false, "Enable/disable local DNS")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
 
 	return cmd
 }

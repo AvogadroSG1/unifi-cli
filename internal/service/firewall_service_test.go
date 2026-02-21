@@ -90,3 +90,70 @@ func TestFirewallService_ListIPGroups(t *testing.T) {
 	assert.Equal(t, "RFC1918", groups[0].Name)
 	assert.Equal(t, "Trusted Hosts", groups[1].Name)
 }
+
+func TestFirewallService_TogglePolicy(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v2/api/site/default/firewall-policies/fp001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"_id": "fp001", "name": "Block IoT", "enabled": false,
+		})
+	})
+	mux.HandleFunc("PUT /v2/api/site/default/firewall-policies/fp001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, true, payload["enabled"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"_id": "fp001", "enabled": true})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewFirewallService(client)
+
+	newState, err := svc.TogglePolicy(ctx, "fp001")
+	require.NoError(t, err)
+	assert.True(t, newState)
+}
+
+func TestFirewallService_CreatePolicy(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /v2/api/site/default/firewall-policies", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "Block Gaming", payload["name"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"_id": "fp003", "name": "Block Gaming", "enabled": true,
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewFirewallService(client)
+
+	result, err := svc.CreatePolicy(ctx, map[string]any{
+		"name":    "Block Gaming",
+		"enabled": true,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "fp003", result["_id"])
+}
+
+func TestFirewallService_DeletePolicy(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /v2/api/site/default/firewall-policies/fp001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewFirewallService(client)
+
+	err := svc.DeletePolicy(ctx, "fp001")
+	require.NoError(t, err)
+}

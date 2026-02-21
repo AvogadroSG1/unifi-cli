@@ -55,3 +55,118 @@ func TestPortForwardService_List(t *testing.T) {
 	assert.Equal(t, "tcp", rules[0].Proto)
 	assert.False(t, rules[1].Enabled)
 }
+
+func TestPortForwardService_Toggle(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/rest/portforward/pf001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "pf001", "name": "Web Server", "enabled": true},
+			},
+		})
+	})
+	mux.HandleFunc("PUT /api/s/default/rest/portforward/pf001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, false, payload["enabled"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewPortForwardService(client)
+
+	newState, err := svc.Toggle(ctx, "pf001")
+	require.NoError(t, err)
+	assert.False(t, newState)
+}
+
+func TestPortForwardService_Create(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/rest/portforward", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "Game Server", payload["name"])
+		assert.Equal(t, "27015", payload["dst_port"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "pf003", "name": "Game Server", "dst_port": "27015"},
+			},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewPortForwardService(client)
+
+	result, err := svc.Create(ctx, map[string]any{
+		"name":     "Game Server",
+		"dst_port": "27015",
+		"fwd_port": "27015",
+		"fwd":      "192.168.1.200",
+		"proto":    "tcp_udp",
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "pf003", result["_id"])
+}
+
+func TestPortForwardService_Update(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/rest/portforward/pf001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "pf001", "name": "Web Server", "dst_port": "80", "fwd": "192.168.1.100"},
+			},
+		})
+	})
+	mux.HandleFunc("PUT /api/s/default/rest/portforward/pf001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "New Web", payload["name"])
+		assert.Equal(t, "192.168.1.100", payload["fwd"]) // preserved
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewPortForwardService(client)
+
+	err := svc.Update(ctx, "pf001", map[string]any{"name": "New Web"})
+	require.NoError(t, err)
+}
+
+func TestPortForwardService_Delete(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /api/s/default/rest/portforward/pf001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewPortForwardService(client)
+
+	err := svc.Delete(ctx, "pf001")
+	require.NoError(t, err)
+}

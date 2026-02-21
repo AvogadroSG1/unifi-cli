@@ -33,3 +33,42 @@ func (s *UserGroupService) List(ctx context.Context) ([]domain.UserGroup, error)
 
 	return groups, nil
 }
+
+// GetRaw retrieves a single user group as a raw map.
+func (s *UserGroupService) GetRaw(ctx context.Context, id string) (map[string]any, error) {
+	data, err := s.client.Get(ctx, fmt.Sprintf("rest/usergroup/%s", id))
+	if err != nil {
+		return nil, fmt.Errorf("getting user group %s: %w", id, err)
+	}
+
+	return parseFirstV1Object(data, "user group")
+}
+
+// Create creates a new user group.
+func (s *UserGroupService) Create(ctx context.Context, params map[string]any) (map[string]any, error) {
+	data, err := s.client.Post(ctx, "rest/usergroup", params)
+	if err != nil {
+		return nil, fmt.Errorf("creating user group: %w", err)
+	}
+
+	return parseFirstV1Object(data, "user group")
+}
+
+// Update merges updates into an existing user group.
+func (s *UserGroupService) Update(ctx context.Context, id string, updates map[string]any) error {
+	existing, err := s.GetRaw(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	for k, v := range updates {
+		existing[k] = v
+	}
+
+	_, err = s.client.Put(ctx, fmt.Sprintf("rest/usergroup/%s", id), existing)
+	if err != nil {
+		return fmt.Errorf("updating user group %s: %w", id, err)
+	}
+
+	return nil
+}

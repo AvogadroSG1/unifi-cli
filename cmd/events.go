@@ -2,14 +2,17 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
+	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
 	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
+	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
 
 func newEventsCmd() *cobra.Command {
@@ -20,6 +23,8 @@ func newEventsCmd() *cobra.Command {
 
 	cmd.AddCommand(newEventsListCmd())
 	cmd.AddCommand(newEventsAlarmsCmd())
+	cmd.AddCommand(newEventsArchiveAlarmCmd())
+	cmd.AddCommand(newEventsArchiveAllAlarmsCmd())
 
 	return cmd
 }
@@ -68,4 +73,91 @@ func newEventsAlarmsCmd() *cobra.Command {
 			})
 		},
 	}
+}
+
+func newEventsArchiveAlarmCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "archive-alarm",
+		Short: "Archive (dismiss) a specific alarm",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			id, _ := cmd.Flags().GetString("id")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			if err := validate.Required("id", id); err != nil {
+				return err
+			}
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewEventService(client)
+
+				preview := confirm.FormatAction("Archive", "alarm", id, nil)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.ArchiveAlarm(ctx, id); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "Alarm archived successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().String("id", "", "Alarm ID to archive (required)")
+	_ = cmd.MarkFlagRequired("id")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
+}
+
+func newEventsArchiveAllAlarmsCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "archive-all-alarms",
+		Short: "Archive (dismiss) all active alarms",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewEventService(client)
+
+				preview := confirm.FormatAction("Archive all", "alarms", "", nil)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.ArchiveAllAlarms(ctx); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "All alarms archived successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
 }

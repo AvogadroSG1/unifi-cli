@@ -52,14 +52,29 @@ See [PHASE3.md](PHASE3.md) for details.
 - [x] Clients: list (online), all (offline+online), blocked (filtered), lookup --ip
 - [x] Extracted `runWithClient()` to `cmd/helpers.go`
 
-## Phase 4: Mutation Operations [NOT STARTED]
+## Phase 4: Mutation Operations [COMPLETE]
 
 See [PHASE4.md](PHASE4.md) for details.
 
-- [ ] `internal/confirm/` — Interactive prompt, --yes, --dry-run
-- [ ] `internal/validate/` — MAC, CIDR, port range validation
-- [ ] ~37 mutation commands with confirmation UX
-- [ ] Input validation tests
+- [x] `internal/confirm/` — Prompter (--yes, --dry-run), FormatAction, FormatDiff
+- [x] `internal/validate/` — Required, MAC, CIDR, Port, PortOrRange, IP validators
+- [x] Client mutations: block, unblock, reconnect, authorize-guest, unauthorize-guest, rename, set-ip
+- [x] Device mutations: reboot, rename, adopt, upgrade
+- [x] Event mutations: archive-alarm, archive-all-alarms
+- [x] Hotspot mutations: create-voucher, revoke-voucher
+- [x] System mutations: update-snmp
+- [x] Toggle operations: port-forwards, wlans, firewall, traffic-routes, qos, vpn
+- [x] Network CRUD: create, update (auto-merge), delete
+- [x] WLAN CRUD: create, update (auto-merge), delete
+- [x] Port forward CRUD: create, update (auto-merge), delete
+- [x] Route CRUD: create, update (auto-merge)
+- [x] Usergroup CRUD: create, update (auto-merge)
+- [x] Firewall V2: create-policy, delete-policy
+- [x] Traffic routes V2: delete
+- [x] QoS V2: create, update (auto-merge), delete
+- [x] VPN: set-state (explicit enable/disable)
+- [x] ~44 mutation commands with confirmation UX
+- [x] All service tests passing with race detector
 
 ## Phase 5: Polish & Advanced Features [NOT STARTED]
 

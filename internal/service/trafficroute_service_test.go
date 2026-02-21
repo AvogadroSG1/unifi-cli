@@ -47,3 +47,45 @@ func TestTrafficRouteService_List(t *testing.T) {
 	assert.True(t, routes[0].KillSwitch)
 	assert.False(t, routes[1].Enabled)
 }
+
+func TestTrafficRouteService_Toggle(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v2/api/site/default/trafficroutes/tr001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"_id": "tr001", "name": "VPN Route", "enabled": true,
+		})
+	})
+	mux.HandleFunc("PUT /v2/api/site/default/trafficroutes/tr001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, false, payload["enabled"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"_id": "tr001", "enabled": false})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewTrafficRouteService(client)
+
+	newState, err := svc.Toggle(ctx, "tr001")
+	require.NoError(t, err)
+	assert.False(t, newState)
+}
+
+func TestTrafficRouteService_Delete(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("DELETE /v2/api/site/default/trafficroutes/tr001", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewTrafficRouteService(client)
+
+	err := svc.Delete(ctx, "tr001")
+	require.NoError(t, err)
+}

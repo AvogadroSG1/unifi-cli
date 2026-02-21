@@ -53,3 +53,32 @@ func (s *EventService) ListAlarms(ctx context.Context) ([]domain.Alarm, error) {
 
 	return alarms, nil
 }
+
+// ArchiveAlarm archives (dismisses) a specific alarm by ID.
+func (s *EventService) ArchiveAlarm(ctx context.Context, id string) error {
+	payload := map[string]string{
+		"cmd": "archive-alarm",
+		"_id": id,
+	}
+
+	_, err := s.client.Post(ctx, "cmd/evtmgr", payload)
+	if err != nil {
+		return fmt.Errorf("archiving alarm %s: %w", id, err)
+	}
+
+	return nil
+}
+
+// ArchiveAllAlarms archives (dismisses) all active alarms.
+func (s *EventService) ArchiveAllAlarms(ctx context.Context) error {
+	payload := map[string]string{
+		"cmd": "archive-all-alarms",
+	}
+
+	_, err := s.client.Post(ctx, "cmd/evtmgr", payload)
+	if err != nil {
+		return fmt.Errorf("archiving all alarms: %w", err)
+	}
+
+	return nil
+}

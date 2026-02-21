@@ -82,3 +82,48 @@ func TestEventService_ListAlarms(t *testing.T) {
 	assert.Equal(t, "EVT_IPS_IpsAlert", alarms[0].Severity)
 	assert.False(t, alarms[0].Archived)
 }
+
+func TestEventService_ArchiveAlarm(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/evtmgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "archive-alarm", payload["cmd"])
+		assert.Equal(t, "alm001", payload["_id"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewEventService(client)
+
+	err := svc.ArchiveAlarm(ctx, "alm001")
+	require.NoError(t, err)
+}
+
+func TestEventService_ArchiveAllAlarms(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/evtmgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "archive-all-alarms", payload["cmd"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewEventService(client)
+
+	err := svc.ArchiveAllAlarms(ctx)
+	require.NoError(t, err)
+}

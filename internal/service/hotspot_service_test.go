@@ -51,3 +51,57 @@ func TestHotspotService_ListVouchers(t *testing.T) {
 	assert.Equal(t, "Guest access", vouchers[0].Note)
 	assert.Equal(t, 0, vouchers[1].Quota)
 }
+
+func TestHotspotService_CreateVoucher(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/hotspot", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "create-voucher", payload["cmd"])
+		assert.Equal(t, float64(1440), payload["expire"])
+		assert.Equal(t, float64(5), payload["n"])
+		assert.Equal(t, float64(1), payload["quota"])
+		assert.Equal(t, "Team meeting", payload["note"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewHotspotService(client)
+
+	err := svc.CreateVoucher(ctx, CreateVoucherParams{
+		ExpireMinutes: 1440,
+		Count:         5,
+		Quota:         1,
+		Note:          "Team meeting",
+	})
+	require.NoError(t, err)
+}
+
+func TestHotspotService_RevokeVoucher(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/hotspot", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "delete-voucher", payload["cmd"])
+		assert.Equal(t, "v001", payload["_id"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewHotspotService(client)
+
+	err := svc.RevokeVoucher(ctx, "v001")
+	require.NoError(t, err)
+}

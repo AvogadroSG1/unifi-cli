@@ -119,3 +119,211 @@ func TestClientService_LookupByIP(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no client found with IP 10.0.0.1")
 }
+
+func TestClientService_Block(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/stamgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "block-sta", payload["cmd"])
+		assert.Equal(t, "aa:bb:cc:dd:ee:ff", payload["mac"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	err := svc.Block(ctx, "aa:bb:cc:dd:ee:ff")
+	require.NoError(t, err)
+}
+
+func TestClientService_Unblock(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/stamgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "unblock-sta", payload["cmd"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	err := svc.Unblock(ctx, "aa:bb:cc:dd:ee:ff")
+	require.NoError(t, err)
+}
+
+func TestClientService_Reconnect(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/stamgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "kick-sta", payload["cmd"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	err := svc.Reconnect(ctx, "aa:bb:cc:dd:ee:ff")
+	require.NoError(t, err)
+}
+
+func TestClientService_AuthorizeGuest(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/stamgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "authorize-guest", payload["cmd"])
+		assert.Equal(t, "aa:bb:cc:dd:ee:ff", payload["mac"])
+		assert.Equal(t, float64(60), payload["minutes"])
+		assert.Equal(t, float64(1024), payload["up"])
+		assert.Equal(t, float64(2048), payload["down"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	err := svc.AuthorizeGuest(ctx, AuthorizeGuestParams{
+		MAC:     "aa:bb:cc:dd:ee:ff",
+		Minutes: 60,
+		Up:      1024,
+		Down:    2048,
+	})
+	require.NoError(t, err)
+}
+
+func TestClientService_UnauthorizeGuest(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/stamgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "unauthorize-guest", payload["cmd"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	err := svc.UnauthorizeGuest(ctx, "aa:bb:cc:dd:ee:ff")
+	require.NoError(t, err)
+}
+
+func TestClientService_Rename(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/rest/user", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "c001", "mac": "aa:bb:cc:dd:ee:ff", "name": "Old Name"},
+			},
+		})
+	})
+	mux.HandleFunc("PUT /api/s/default/rest/user/c001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "New Name", payload["name"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	err := svc.Rename(ctx, "aa:bb:cc:dd:ee:ff", "New Name")
+	require.NoError(t, err)
+}
+
+func TestClientService_LookupByMAC_NotFound(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/rest/user", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	_, err := svc.LookupByMAC(ctx, "aa:bb:cc:dd:ee:ff")
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrClientNotFound)
+}
+
+func TestClientService_SetIP(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/rest/user", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "c001", "mac": "aa:bb:cc:dd:ee:ff", "name": "Test"},
+			},
+		})
+	})
+	mux.HandleFunc("PUT /api/s/default/rest/user/c001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "192.168.1.100", payload["fixed_ip"])
+		assert.Equal(t, true, payload["use_fixedip"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewClientService(client)
+
+	useFixed := true
+	err := svc.SetIP(ctx, SetIPParams{
+		MAC:        "aa:bb:cc:dd:ee:ff",
+		FixedIP:    "192.168.1.100",
+		UseFixedIP: &useFixed,
+	})
+	require.NoError(t, err)
+}

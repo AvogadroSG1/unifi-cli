@@ -33,3 +33,65 @@ func (s *HotspotService) ListVouchers(ctx context.Context) ([]domain.Voucher, er
 
 	return vouchers, nil
 }
+
+// CreateVoucherParams holds parameters for voucher creation.
+type CreateVoucherParams struct {
+	ExpireMinutes int
+	Count         int
+	Quota         int    // 0 = unlimited
+	Note          string // optional
+	Up            int    // optional: upload bandwidth limit in Kbps
+	Down          int    // optional: download bandwidth limit in Kbps
+	Bytes         int    // optional: data transfer limit in MB
+}
+
+// CreateVoucher creates hotspot vouchers.
+func (s *HotspotService) CreateVoucher(ctx context.Context, params CreateVoucherParams) error {
+	payload := map[string]any{
+		"cmd":    "create-voucher",
+		"expire": params.ExpireMinutes,
+		"n":      params.Count,
+	}
+
+	if params.Quota > 0 {
+		payload["quota"] = params.Quota
+	}
+
+	if params.Note != "" {
+		payload["note"] = params.Note
+	}
+
+	if params.Up > 0 {
+		payload["up"] = params.Up
+	}
+
+	if params.Down > 0 {
+		payload["down"] = params.Down
+	}
+
+	if params.Bytes > 0 {
+		payload["bytes"] = params.Bytes
+	}
+
+	_, err := s.client.Post(ctx, "cmd/hotspot", payload)
+	if err != nil {
+		return fmt.Errorf("creating voucher: %w", err)
+	}
+
+	return nil
+}
+
+// RevokeVoucher revokes a voucher by ID.
+func (s *HotspotService) RevokeVoucher(ctx context.Context, id string) error {
+	payload := map[string]string{
+		"cmd": "delete-voucher",
+		"_id": id,
+	}
+
+	_, err := s.client.Post(ctx, "cmd/hotspot", payload)
+	if err != nil {
+		return fmt.Errorf("revoking voucher %s: %w", id, err)
+	}
+
+	return nil
+}

@@ -9,6 +9,9 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/domain"
 )
 
+// ErrClientNotFound is returned when a client cannot be found by MAC.
+var ErrClientNotFound = fmt.Errorf("client not found")
+
 // ClientService provides operations for network clients.
 type ClientService struct {
 	client *api.Client
@@ -81,4 +84,178 @@ func (s *ClientService) LookupByIP(ctx context.Context, ip string) (*domain.Clie
 	}
 
 	return nil, fmt.Errorf("no client found with IP %s", ip)
+}
+
+// LookupByMAC finds a client by MAC address from the known clients list.
+func (s *ClientService) LookupByMAC(ctx context.Context, mac string) (*domain.Client, error) {
+	all, err := s.ListAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, c := range all {
+		if c.MAC == mac {
+			return &c, nil
+		}
+	}
+
+	return nil, fmt.Errorf("%w: %s", ErrClientNotFound, mac)
+}
+
+// Block blocks a client by MAC address.
+func (s *ClientService) Block(ctx context.Context, mac string) error {
+	payload := map[string]string{
+		"cmd": "block-sta",
+		"mac": mac,
+	}
+
+	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
+	if err != nil {
+		return fmt.Errorf("blocking client %s: %w", mac, err)
+	}
+
+	return nil
+}
+
+// Unblock unblocks a client by MAC address.
+func (s *ClientService) Unblock(ctx context.Context, mac string) error {
+	payload := map[string]string{
+		"cmd": "unblock-sta",
+		"mac": mac,
+	}
+
+	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
+	if err != nil {
+		return fmt.Errorf("unblocking client %s: %w", mac, err)
+	}
+
+	return nil
+}
+
+// Reconnect forces a client to disconnect and reconnect.
+func (s *ClientService) Reconnect(ctx context.Context, mac string) error {
+	payload := map[string]string{
+		"cmd": "kick-sta",
+		"mac": mac,
+	}
+
+	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
+	if err != nil {
+		return fmt.Errorf("reconnecting client %s: %w", mac, err)
+	}
+
+	return nil
+}
+
+// AuthorizeGuestParams holds parameters for guest authorization.
+type AuthorizeGuestParams struct {
+	MAC     string
+	Minutes int
+	Up      int // optional: upload bandwidth limit in Kbps
+	Down    int // optional: download bandwidth limit in Kbps
+	Bytes   int // optional: data transfer limit in MB
+}
+
+// AuthorizeGuest authorizes a guest client.
+func (s *ClientService) AuthorizeGuest(ctx context.Context, params AuthorizeGuestParams) error {
+	payload := map[string]any{
+		"cmd":     "authorize-guest",
+		"mac":     params.MAC,
+		"minutes": params.Minutes,
+	}
+
+	if params.Up > 0 {
+		payload["up"] = params.Up
+	}
+
+	if params.Down > 0 {
+		payload["down"] = params.Down
+	}
+
+	if params.Bytes > 0 {
+		payload["bytes"] = params.Bytes
+	}
+
+	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
+	if err != nil {
+		return fmt.Errorf("authorizing guest %s: %w", params.MAC, err)
+	}
+
+	return nil
+}
+
+// UnauthorizeGuest removes authorization for a guest client.
+func (s *ClientService) UnauthorizeGuest(ctx context.Context, mac string) error {
+	payload := map[string]string{
+		"cmd": "unauthorize-guest",
+		"mac": mac,
+	}
+
+	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
+	if err != nil {
+		return fmt.Errorf("unauthorizing guest %s: %w", mac, err)
+	}
+
+	return nil
+}
+
+// Rename renames a client. Requires a MAC→ID lookup first.
+func (s *ClientService) Rename(ctx context.Context, mac, name string) error {
+	found, err := s.LookupByMAC(ctx, mac)
+	if err != nil {
+		return err
+	}
+
+	payload := map[string]string{
+		"name": name,
+	}
+
+	_, err = s.client.Put(ctx, fmt.Sprintf("rest/user/%s", found.ID), payload)
+	if err != nil {
+		return fmt.Errorf("renaming client %s: %w", mac, err)
+	}
+
+	return nil
+}
+
+// SetIPParams holds parameters for setting a client's fixed IP.
+type SetIPParams struct {
+	MAC        string
+	FixedIP    string // optional: fixed IP address
+	UseFixedIP *bool  // optional: enable/disable fixed IP
+	DNSRecord  string // optional: local DNS record
+	DNSEnabled *bool  // optional: enable/disable local DNS
+}
+
+// SetIP updates a client's IP configuration. Requires a MAC→ID lookup first.
+func (s *ClientService) SetIP(ctx context.Context, params SetIPParams) error {
+	found, err := s.LookupByMAC(ctx, params.MAC)
+	if err != nil {
+		return err
+	}
+
+	payload := map[string]any{}
+
+	if params.FixedIP != "" {
+		payload["fixed_ip"] = params.FixedIP
+	}
+
+	if params.UseFixedIP != nil {
+		payload["use_fixedip"] = *params.UseFixedIP
+	}
+
+	if params.DNSRecord != "" {
+		payload["local_dns_record"] = params.DNSRecord
+	}
+
+	if params.DNSEnabled != nil {
+		payload["local_dns_record_enabled"] = *params.DNSEnabled
+	}
+
+	_, err = s.client.Put(ctx, fmt.Sprintf("rest/user/%s", found.ID), payload)
+	if err != nil {
+		return fmt.Errorf("setting IP for client %s: %w", params.MAC, err)
+	}
+
+	return nil
 }

@@ -110,3 +110,27 @@ func formatUptime(seconds int64) string {
 
 	return fmt.Sprintf("%dd %dh %dm", days, hours, minutes)
 }
+
+// UpdateSNMPSettings updates SNMP configuration.
+func (s *SystemService) UpdateSNMPSettings(ctx context.Context, enabled bool, community string) error {
+	// GET existing settings to obtain the _id for the PUT.
+	existing, err := s.GetSNMPSettings(ctx)
+	if err != nil {
+		return err
+	}
+
+	payload := map[string]any{
+		"enabled": enabled,
+	}
+
+	if community != "" {
+		payload["community"] = community
+	}
+
+	_, err = s.client.Put(ctx, fmt.Sprintf("set/setting/snmp/%s", existing.ID), payload)
+	if err != nil {
+		return fmt.Errorf("updating SNMP settings: %w", err)
+	}
+
+	return nil
+}

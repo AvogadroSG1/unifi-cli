@@ -2,12 +2,14 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
+	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
 	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
 )
@@ -22,6 +24,7 @@ func newSystemCmd() *cobra.Command {
 	systemCmd.AddCommand(newSystemHealthCmd())
 	systemCmd.AddCommand(newSystemSiteSettingsCmd())
 	systemCmd.AddCommand(newSystemSNMPCmd())
+	systemCmd.AddCommand(newSystemUpdateSNMPCmd())
 
 	return systemCmd
 }
@@ -102,5 +105,57 @@ func newSystemSNMPCmd() *cobra.Command {
 			})
 		},
 	}
+}
+
+func newSystemUpdateSNMPCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "update-snmp",
+		Short: "Update SNMP settings",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			enabled, _ := cmd.Flags().GetBool("enabled")
+			community, _ := cmd.Flags().GetString("community")
+			yes, _ := cmd.Flags().GetBool("yes")
+			dryRun, _ := cmd.Flags().GetBool("dry-run")
+
+			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
+				svc := service.NewSystemService(client)
+
+				details := map[string]string{
+					"Enabled": fmt.Sprintf("%v", enabled),
+				}
+
+				if community != "" {
+					details["Community"] = community
+				}
+
+				preview := confirm.FormatAction("Update", "SNMP settings", "", details)
+				p := confirm.New(yes, dryRun)
+
+				proceed, err := p.Confirm(preview)
+				if err != nil {
+					return err
+				}
+
+				if !proceed {
+					return nil
+				}
+
+				if err := svc.UpdateSNMPSettings(ctx, enabled, community); err != nil {
+					return err
+				}
+
+				fmt.Fprintln(os.Stderr, "SNMP settings updated successfully.")
+
+				return nil
+			})
+		},
+	}
+
+	cmd.Flags().Bool("enabled", false, "Enable or disable SNMP")
+	cmd.Flags().String("community", "", "SNMP community string")
+	cmd.Flags().Bool("yes", false, "Skip confirmation prompt")
+	cmd.Flags().Bool("dry-run", false, "Preview changes without applying")
+
+	return cmd
 }
 

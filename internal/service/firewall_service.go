@@ -63,3 +63,53 @@ func (s *FirewallService) ListIPGroups(ctx context.Context) ([]domain.IPGroup, e
 
 	return groups, nil
 }
+
+// GetRawPolicy retrieves a single firewall policy as a raw map.
+func (s *FirewallService) GetRawPolicy(ctx context.Context, id string) (map[string]any, error) {
+	data, err := s.client.GetV2(ctx, fmt.Sprintf("firewall-policies/%s", id))
+	if err != nil {
+		return nil, fmt.Errorf("getting firewall policy %s: %w", id, err)
+	}
+
+	return parseV2Object(data, "firewall policy")
+}
+
+// TogglePolicy flips the enabled state of a firewall policy.
+func (s *FirewallService) TogglePolicy(ctx context.Context, id string) (bool, error) {
+	existing, err := s.GetRawPolicy(ctx, id)
+	if err != nil {
+		return false, err
+	}
+
+	currentEnabled, _ := existing["enabled"].(bool)
+	newEnabled := !currentEnabled
+
+	payload := map[string]any{"enabled": newEnabled}
+
+	_, err = s.client.PutV2(ctx, fmt.Sprintf("firewall-policies/%s", id), payload)
+	if err != nil {
+		return false, fmt.Errorf("toggling firewall policy %s: %w", id, err)
+	}
+
+	return newEnabled, nil
+}
+
+// CreatePolicy creates a new firewall policy.
+func (s *FirewallService) CreatePolicy(ctx context.Context, params map[string]any) (map[string]any, error) {
+	data, err := s.client.PostV2(ctx, "firewall-policies", params)
+	if err != nil {
+		return nil, fmt.Errorf("creating firewall policy: %w", err)
+	}
+
+	return parseV2Object(data, "firewall policy")
+}
+
+// DeletePolicy deletes a firewall policy.
+func (s *FirewallService) DeletePolicy(ctx context.Context, id string) error {
+	_, err := s.client.DeleteV2(ctx, fmt.Sprintf("firewall-policies/%s", id))
+	if err != nil {
+		return fmt.Errorf("deleting firewall policy %s: %w", id, err)
+	}
+
+	return nil
+}

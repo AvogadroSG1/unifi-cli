@@ -59,3 +59,123 @@ func TestDeviceService_List(t *testing.T) {
 	assert.Equal(t, "Main Switch", devices[1].Name)
 	assert.Equal(t, "usw", devices[1].Type)
 }
+
+func TestDeviceService_Reboot(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/devmgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "restart", payload["cmd"])
+		assert.Equal(t, "aa:bb:cc:dd:ee:01", payload["mac"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewDeviceService(client)
+
+	err := svc.Reboot(ctx, "aa:bb:cc:dd:ee:01")
+	require.NoError(t, err)
+}
+
+func TestDeviceService_Rename(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/stat/device", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{
+				{"_id": "dev001", "mac": "aa:bb:cc:dd:ee:01", "name": "Old AP Name"},
+			},
+		})
+	})
+	mux.HandleFunc("PUT /api/s/default/rest/device/dev001", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "New AP Name", payload["name"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewDeviceService(client)
+
+	err := svc.Rename(ctx, "aa:bb:cc:dd:ee:01", "New AP Name")
+	require.NoError(t, err)
+}
+
+func TestDeviceService_Adopt(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/devmgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "adopt", payload["cmd"])
+		assert.Equal(t, "aa:bb:cc:dd:ee:01", payload["mac"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewDeviceService(client)
+
+	err := svc.Adopt(ctx, "aa:bb:cc:dd:ee:01")
+	require.NoError(t, err)
+}
+
+func TestDeviceService_Upgrade(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/s/default/cmd/devmgr", func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]string
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		assert.Equal(t, "upgrade", payload["cmd"])
+		assert.Equal(t, "aa:bb:cc:dd:ee:01", payload["mac"])
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewDeviceService(client)
+
+	err := svc.Upgrade(ctx, "aa:bb:cc:dd:ee:01")
+	require.NoError(t, err)
+}
+
+func TestDeviceService_LookupByMAC_NotFound(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/s/default/stat/device", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"meta": map[string]string{"rc": "ok"},
+			"data": []map[string]any{},
+		})
+	})
+
+	client, ctx := setupTestClient(t, mux)
+	svc := NewDeviceService(client)
+
+	_, err := svc.LookupByMAC(ctx, "aa:bb:cc:dd:ee:01")
+	require.Error(t, err)
+	assert.ErrorIs(t, err, ErrDeviceNotFound)
+}
