@@ -127,3 +127,23 @@ func TestValidate_AllPresent(t *testing.T) {
 
 	assert.NoError(t, cfg.Validate())
 }
+
+func TestConfig_TimeoutDefault(t *testing.T) {
+	t.Parallel()
+
+	v := viper.New()
+
+	cfg, err := Load(v)
+	require.NoError(t, err)
+	assert.Equal(t, DefaultTimeout, cfg.Timeout, "timeout should default to 30")
+}
+
+func TestConfig_TimeoutFromEnv(t *testing.T) {
+	t.Setenv("UNIFI_TIMEOUT", "60")
+
+	v := viper.New()
+
+	cfg, err := Load(v)
+	require.NoError(t, err)
+	assert.Equal(t, 60, cfg.Timeout, "timeout should be read from UNIFI_TIMEOUT env var")
+}

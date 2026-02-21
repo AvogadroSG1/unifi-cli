@@ -3,7 +3,14 @@ package api
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
+	"time"
+)
+
+const (
+	detectMaxAttempts = 3
+	detectBaseDelay   = time.Second
 )
 
 // ControllerType represents the detected UniFi controller type.
@@ -52,6 +59,41 @@ func detectPreLogin(ctx context.Context, httpClient *http.Client, baseURL string
 	isUniFiOS := resp.StatusCode == http.StatusOK
 
 	return isUniFiOS, nil
+}
+
+// detectPreLoginWithRetry wraps detectPreLogin with exponential backoff.
+// Matches the Python MCP behavior: 3 attempts with delays of 1s, 2s, 4s.
+func detectPreLoginWithRetry(ctx context.Context, httpClient *http.Client, baseURL string, verbose bool) (bool, error) {
+	var lastErr error
+
+	for attempt := range detectMaxAttempts {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+
+		isProxy, err := detectPreLogin(ctx, httpClient, baseURL)
+		if err == nil {
+			return isProxy, nil
+		}
+
+		lastErr = err
+
+		if attempt < detectMaxAttempts-1 {
+			delay := detectBaseDelay * time.Duration(1<<uint(attempt))
+			if verbose {
+				log.Printf("[unifi] Detection attempt %d/%d failed, retrying in %v: %v",
+					attempt+1, detectMaxAttempts, delay, err)
+			}
+
+			select {
+			case <-time.After(delay):
+			case <-ctx.Done():
+				return false, ctx.Err()
+			}
+		}
+	}
+
+	return false, fmt.Errorf("detection failed after %d attempts: %w", detectMaxAttempts, lastErr)
 }
 
 // detectPostLogin verifies the controller type after successful authentication

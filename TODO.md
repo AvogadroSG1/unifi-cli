@@ -19,15 +19,16 @@ Implementation tracker for the Go CLI tool.
 - [x] `go vet ./...` passes
 - [x] CLAUDE.md, TODO.md, PROJECT.md, ADR-001
 
-## Phase 2: HTTP Client Hardening [NOT STARTED]
+## Phase 2: HTTP Client Hardening [COMPLETE]
 
 See [PHASE2.md](PHASE2.md) for details.
 
-- [ ] `internal/api/detect.go` — Enhanced two-phase detection with retries
-- [ ] CSRF token refresh on response headers
-- [ ] Session expiry re-auth with retry
-- [ ] `--verbose` request/response logging
-- [ ] Comprehensive mock server tests for edge cases
+- [x] `internal/api/detect.go` — Enhanced two-phase detection with retries
+- [x] CSRF token refresh on response headers
+- [x] Session expiry re-auth with retry
+- [x] `--verbose` request/response logging
+- [x] Comprehensive mock server tests for edge cases
+- [x] Configurable timeout (`--timeout` / `UNIFI_TIMEOUT`)
 
 ## Phase 3: Read Operations [NOT STARTED]
 

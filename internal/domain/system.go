@@ -2,15 +2,15 @@ package domain
 
 // SystemInfo contains core UniFi controller system information.
 type SystemInfo struct {
-	Version        string `json:"version"         table:"version"`
-	Build          string `json:"build"           table:"build"`
-	Hostname       string `json:"hostname"        table:"hostname"`
-	Name           string `json:"name"            table:"name"`
-	IPAddrs        []string `json:"ip_addrs"      table:"-"`
-	IPAddr         string `json:"-"               table:"ip"`
-	Uptime         int64  `json:"uptime"          table:"uptime"`
-	UptimeDisplay  string `json:"-"               table:"uptime_display"`
-	UpdateAvailable bool  `json:"update_available" table:"update"`
+	Version         string   `json:"version"         table:"version"`
+	Build           string   `json:"build"           table:"build"`
+	Hostname        string   `json:"hostname"        table:"hostname"`
+	Name            string   `json:"name"            table:"name"`
+	IPAddrs         []string `json:"ip_addrs"      table:"-"`
+	IPAddr          string   `json:"-"               table:"ip"`
+	Uptime          int64    `json:"uptime"          table:"uptime"`
+	UptimeDisplay   string   `json:"-"               table:"uptime_display"`
+	UpdateAvailable bool     `json:"update_available" table:"update"`
 }
 
 // NetworkHealth contains health data for a network subsystem.

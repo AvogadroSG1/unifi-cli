@@ -16,6 +16,8 @@ const (
 	DefaultSite = "default"
 	// DefaultOutput is the default output format.
 	DefaultOutput = "table"
+	// DefaultTimeout is the default HTTP timeout in seconds.
+	DefaultTimeout = 30
 
 	configDirName  = ".unifi"
 	configFileName = "config"
@@ -34,6 +36,7 @@ type Config struct {
 	ControllerType string `mapstructure:"controller_type"`
 	Output         string `mapstructure:"output"`
 	Verbose        bool   `mapstructure:"verbose"`
+	Timeout        int    `mapstructure:"timeout"`
 	Profile        string `mapstructure:"profile"`
 }
 
@@ -117,6 +120,7 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("controller_type", "auto")
 	v.SetDefault("output", DefaultOutput)
 	v.SetDefault("verbose", false)
+	v.SetDefault("timeout", DefaultTimeout)
 }
 
 func bindEnvVars(v *viper.Viper) {
@@ -127,7 +131,7 @@ func bindEnvVars(v *viper.Viper) {
 	// Explicitly bind keys so AutomaticEnv can resolve them.
 	envBindings := []string{
 		"host", "username", "password", "port", "site",
-		"verify_ssl", "controller_type", "output", "verbose", "profile",
+		"verify_ssl", "controller_type", "output", "verbose", "timeout", "profile",
 	}
 	for _, key := range envBindings {
 		_ = v.BindEnv(key)

@@ -50,10 +50,15 @@ func NewClient(cfg *config.Config) (*Client, error) {
 		},
 	}
 
+	timeout := defaultTimeout
+	if cfg.Timeout > 0 {
+		timeout = time.Duration(cfg.Timeout) * time.Second
+	}
+
 	httpClient := &http.Client{
 		Jar:       jar,
 		Transport: transport,
-		Timeout:   defaultTimeout,
+		Timeout:   timeout,
 	}
 
 	baseURL := fmt.Sprintf("https://%s:%d", cfg.Host, cfg.Port)
@@ -327,7 +332,7 @@ func (c *Client) detectControllerType(ctx context.Context, controllerType Contro
 			c.httpClient.CheckRedirect = originalRedirect
 		}()
 
-		return detectPreLogin(ctx, c.httpClient, c.baseURL)
+		return detectPreLoginWithRetry(ctx, c.httpClient, c.baseURL, c.verbose)
 	}
 }
 

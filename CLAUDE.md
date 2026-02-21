@@ -3,7 +3,7 @@
 A Go CLI tool for managing UniFi Network controllers. Ported from the Python-based UniFi Network MCP server.
 
 **Repo**: https://github.com/AvogadroSG1/unifi-cli
-**Status**: Phase 1 complete. Next: Phase 2 or 3 (see TODO.md)
+**Status**: Phase 2 complete. Next: Phase 3 (see TODO.md)
 
 ## Python MCP Reference (source of truth for API details)
 

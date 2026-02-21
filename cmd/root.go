@@ -60,6 +60,7 @@ func addGlobalFlags(cmd *cobra.Command) {
 	pf.String("controller-type", "", "Controller type: auto, proxy, direct")
 	pf.StringP("output", "o", "", "Output format: table, json, yaml (default table)")
 	pf.BoolP("verbose", "v", false, "Enable verbose output")
+	pf.Int("timeout", 0, "HTTP timeout in seconds (default 30)")
 	pf.String("profile", "", "Config profile name to use")
 }
 
@@ -74,6 +75,7 @@ func bindFlags(cmd *cobra.Command) error {
 		"controller-type": "controller_type",
 		"output":          "output",
 		"verbose":         "verbose",
+		"timeout":         "timeout",
 		"profile":         "profile",
 	}
 

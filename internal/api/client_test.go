@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -240,4 +241,213 @@ func TestClient_V2Endpoint(t *testing.T) {
 	require.NoError(t, json.Unmarshal(data, &policies))
 	require.Len(t, policies, 1)
 	assert.Equal(t, "test-policy", policies[0]["name"])
+}
+
+// connectTestClient sets up a test server with login/logout and connects a client.
+func connectTestClient(t *testing.T, mux *http.ServeMux) (*Client, context.Context) {
+	t.Helper()
+
+	mux.HandleFunc("POST /api/login", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{}`))
+	})
+	mux.HandleFunc("POST /api/logout", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	server := newTestServer(t, mux)
+	client := NewClientForTest(server.Client(), server.URL, "admin", "admin")
+	ctx := context.Background()
+
+	require.NoError(t, client.ConnectWithSite(ctx, ControllerTypeDirect, "default"))
+	t.Cleanup(func() { client.Close(ctx) })
+
+	return client, ctx
+}
+
+func TestClient_CSRFTokenRefresh(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+
+	var requestCount atomic.Int32
+
+	mux.HandleFunc("GET /api/s/default/stat/sysinfo", func(w http.ResponseWriter, r *http.Request) {
+		n := requestCount.Add(1)
+
+		if n == 1 {
+			// First request: return a new CSRF token in the response.
+			w.Header().Set("X-Csrf-Token", "refreshed-csrf-token")
+		} else {
+			// Second request: verify client sends the refreshed token.
+			csrfToken := r.Header.Get("X-Csrf-Token")
+			assert.Equal(t, "refreshed-csrf-token", csrfToken, "client should send refreshed CSRF token")
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"meta":{"rc":"ok"},"data":[{"version":"7.5.187"}]}`))
+	})
+
+	client, ctx := connectTestClient(t, mux)
+
+	// First call — server returns new CSRF token.
+	_, err := client.Get(ctx, "stat/sysinfo")
+	require.NoError(t, err)
+
+	// Second call — client should send the refreshed CSRF token.
+	_, err = client.Get(ctx, "stat/sysinfo")
+	require.NoError(t, err)
+
+	assert.Equal(t, int32(2), requestCount.Load())
+}
+
+func TestClient_SessionExpiry_ReAuth(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+
+	var apiCalls atomic.Int32
+	var loginCalls atomic.Int32
+
+	mux.HandleFunc("POST /api/login", func(w http.ResponseWriter, _ *http.Request) {
+		loginCalls.Add(1)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{}`))
+	})
+	mux.HandleFunc("POST /api/logout", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+
+	mux.HandleFunc("GET /api/s/default/stat/sysinfo", func(w http.ResponseWriter, _ *http.Request) {
+		n := apiCalls.Add(1)
+		if n == 1 {
+			// First call: simulate session expired.
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = w.Write([]byte(`{"meta":{"rc":"error","msg":"api.err.LoginRequired"}}`))
+
+			return
+		}
+		// After re-auth: success.
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"meta":{"rc":"ok"},"data":[{"version":"7.5.187"}]}`))
+	})
+
+	server := newTestServer(t, mux)
+	client := NewClientForTest(server.Client(), server.URL, "admin", "admin")
+	ctx := context.Background()
+
+	require.NoError(t, client.ConnectWithSite(ctx, ControllerTypeDirect, "default"))
+	t.Cleanup(func() { client.Close(ctx) })
+
+	// The first API call gets 401 → re-auth → retry → success.
+	data, err := client.Get(ctx, "stat/sysinfo")
+	require.NoError(t, err)
+	assert.NotNil(t, data)
+
+	// Login should have been called twice: initial connect + re-auth.
+	assert.Equal(t, int32(2), loginCalls.Load())
+}
+
+func TestClient_RetryOn500(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+
+	var calls atomic.Int32
+
+	mux.HandleFunc("GET /api/s/default/stat/sysinfo", func(w http.ResponseWriter, _ *http.Request) {
+		n := calls.Add(1)
+		if n == 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			_, _ = w.Write([]byte(`Internal Server Error`))
+
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"meta":{"rc":"ok"},"data":[{"version":"7.5.187"}]}`))
+	})
+
+	client, ctx := connectTestClient(t, mux)
+
+	data, err := client.Get(ctx, "stat/sysinfo")
+	require.NoError(t, err)
+	assert.NotNil(t, data)
+	assert.GreaterOrEqual(t, int(calls.Load()), 2, "should have retried after 500")
+}
+
+func TestClient_RetryOn429(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+
+	var calls atomic.Int32
+
+	mux.HandleFunc("GET /api/s/default/stat/sysinfo", func(w http.ResponseWriter, _ *http.Request) {
+		n := calls.Add(1)
+		if n == 1 {
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`Rate limited`))
+
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"meta":{"rc":"ok"},"data":[{"version":"7.5.187"}]}`))
+	})
+
+	client, ctx := connectTestClient(t, mux)
+
+	data, err := client.Get(ctx, "stat/sysinfo")
+	require.NoError(t, err)
+	assert.NotNil(t, data)
+	assert.GreaterOrEqual(t, int(calls.Load()), 2, "should have retried after 429")
+}
+
+func TestClient_NoRetryOn400(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+
+	var calls atomic.Int32
+
+	mux.HandleFunc("GET /api/s/default/stat/sysinfo", func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"meta":{"rc":"error","msg":"bad request"}}`))
+	})
+
+	client, ctx := connectTestClient(t, mux)
+
+	_, err := client.Get(ctx, "stat/sysinfo")
+	require.Error(t, err)
+
+	var apiErr *APIError
+	require.True(t, errorAs(err, &apiErr))
+	assert.Equal(t, http.StatusBadRequest, apiErr.StatusCode)
+	assert.Equal(t, int32(1), calls.Load(), "should not retry on 400")
+}
+
+func TestClient_NoRetryOn404(t *testing.T) {
+	t.Parallel()
+
+	mux := http.NewServeMux()
+
+	var calls atomic.Int32
+
+	mux.HandleFunc("GET /api/s/default/stat/sysinfo", func(w http.ResponseWriter, _ *http.Request) {
+		calls.Add(1)
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`Not Found`))
+	})
+
+	client, ctx := connectTestClient(t, mux)
+
+	_, err := client.Get(ctx, "stat/sysinfo")
+	require.Error(t, err)
+
+	var apiErr *APIError
+	require.True(t, errorAs(err, &apiErr))
+	assert.Equal(t, http.StatusNotFound, apiErr.StatusCode)
+	assert.Equal(t, int32(1), calls.Load(), "should not retry on 404")
 }
