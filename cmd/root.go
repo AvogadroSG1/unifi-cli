@@ -91,4 +91,17 @@ func bindFlags(cmd *cobra.Command) error {
 func registerSubcommands(rootCmd *cobra.Command) {
 	rootCmd.AddCommand(newVersionCmd())
 	rootCmd.AddCommand(newSystemCmd())
+	rootCmd.AddCommand(newUserGroupsCmd())
+	rootCmd.AddCommand(newHotspotCmd())
+	rootCmd.AddCommand(newPortForwardsCmd())
+	rootCmd.AddCommand(newNetworksCmd())
+	rootCmd.AddCommand(newWLANsCmd())
+	rootCmd.AddCommand(newRoutesCmd())
+	rootCmd.AddCommand(newClientsCmd())
+	rootCmd.AddCommand(newDevicesCmd())
+	rootCmd.AddCommand(newQoSCmd())
+	rootCmd.AddCommand(newTrafficRoutesCmd())
+	rootCmd.AddCommand(newFirewallCmd())
+	rootCmd.AddCommand(newEventsCmd())
+	rootCmd.AddCommand(newVPNCmd())
 }
