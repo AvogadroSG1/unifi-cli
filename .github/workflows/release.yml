@@ -20,7 +20,7 @@ jobs:
         with:
           go-version: stable
 
-      - uses: sigstore/cosign-installer@v4
+      - uses: sigstore/cosign-installer@v4.0.0
 
       - uses: anchore/sbom-action/download-syft@v0
 
