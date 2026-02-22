@@ -104,4 +104,5 @@ func registerSubcommands(rootCmd *cobra.Command) {
 	rootCmd.AddCommand(newFirewallCmd())
 	rootCmd.AddCommand(newEventsCmd())
 	rootCmd.AddCommand(newVPNCmd())
+	rootCmd.AddCommand(newConfigCmd())
 }

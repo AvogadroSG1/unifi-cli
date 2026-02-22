@@ -182,3 +182,44 @@ func isExplicitlySet(v *viper.Viper, key string) bool {
 	// This is imperfect but works for the common case.
 	return false
 }
+
+// ListProfiles reads the config file and returns all profiles and the default profile name.
+func ListProfiles() (map[string]Profile, string, error) {
+	v := viper.New()
+	v.SetConfigName(configFileName)
+	v.SetConfigType(configFileType)
+	v.AddConfigPath(ConfigDir())
+
+	if err := v.ReadInConfig(); err != nil {
+		return nil, "", fmt.Errorf("reading config file: %w", err)
+	}
+
+	var fc FileConfig
+	if err := v.Unmarshal(&fc); err != nil {
+		return nil, "", fmt.Errorf("unmarshaling config: %w", err)
+	}
+
+	return fc.Profiles, fc.DefaultProfile, nil
+}
+
+// SetDefaultProfile updates the default-profile value in the config file.
+func SetDefaultProfile(name string) error {
+	v := viper.New()
+	v.SetConfigName(configFileName)
+	v.SetConfigType(configFileType)
+	v.AddConfigPath(ConfigDir())
+
+	if err := v.ReadInConfig(); err != nil {
+		return fmt.Errorf("reading config file: %w", err)
+	}
+
+	// Validate that the profile exists.
+	profiles := v.GetStringMap("profiles")
+	if _, ok := profiles[name]; !ok {
+		return fmt.Errorf("profile %q not found in config file", name)
+	}
+
+	v.Set("default-profile", name)
+
+	return v.WriteConfig()
+}
