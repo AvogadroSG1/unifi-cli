@@ -1,3 +1,10 @@
+---
+title: UniFi CLI — Project Design
+aliases: [UniFi CLI — Project Design]
+linter-yaml-title-alias: UniFi CLI — Project Design
+date created: Saturday, February 14th 2026, 8:33:23 am
+date modified: Saturday, February 21st 2026, 7:04:26 pm
+---
 # UniFi CLI — Project Design
 
 ## Overview
@@ -9,7 +16,7 @@ A Go CLI tool for managing UniFi Network controllers, providing 81 commands acro
 
 ## Architecture Diagram
 
-```
+```bash
 ┌──────────────────────────────────────────────────────────┐
 │                        CLI User                          │
 └──────────────────┬───────────────────────────────────────┘
@@ -70,7 +77,7 @@ A Go CLI tool for managing UniFi Network controllers, providing 81 commands acro
 
 ## Config Precedence
 
-```
+```bash
 CLI flags (--host, --username, etc.)
     ↓ overrides
 Environment variables (UNIFI_HOST, UNIFI_USERNAME, etc.)

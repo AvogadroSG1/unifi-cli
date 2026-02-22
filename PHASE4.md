@@ -1,3 +1,10 @@
+---
+title: "Phase 4: Mutation Operations"
+aliases: ["Phase 4: Mutation Operations"]
+linter-yaml-title-alias: "Phase 4: Mutation Operations"
+date created: Saturday, February 14th 2026, 8:34:17 am
+date modified: Saturday, February 21st 2026, 7:04:34 pm
+---
 # Phase 4: Mutation Operations
 
 ## Status: NOT STARTED
@@ -6,7 +13,7 @@
 
 - [ ] Phase 3 complete
 - [ ] All read commands working
-- [ ] `go test -race ./...` passes
+- [ ] `go test -race ./…` passes
 
 ## Goal
 
@@ -38,7 +45,7 @@ func (p *Prompter) Confirm(preview string) (bool, error)
 
 ## Commands
 
-```
+```bash
 unifi clients block|unblock|rename|reconnect|authorize-guest|unauthorize-guest|set-ip  (7)
 unifi devices reboot|rename|adopt|upgrade       (4)
 unifi networks create|update                    (2)
@@ -58,6 +65,7 @@ unifi system update-snmp                        (1)
 ## Implementation Pattern
 
 For each mutation:
+
 1. Add service mutation method (Post/Put/Delete)
 2. Add Cobra command with `--yes` and `--dry-run` flags
 3. Implement preview display
@@ -71,4 +79,4 @@ For each mutation:
 - [ ] `--dry-run` shows preview without executing
 - [ ] Input validation catches invalid MAC/CIDR/ports
 - [ ] Tests cover confirmed, cancelled, and dry-run paths
-- [ ] `go test -race ./...` passes
+- [ ] `go test -race ./…` passes

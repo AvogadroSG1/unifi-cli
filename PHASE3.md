@@ -1,3 +1,11 @@
+---
+title: "Phase 3: Core Domain — Read Operations"
+aliases: ["Phase 3: Core Domain — Read Operations"]
+linter-yaml-title-alias: "Phase 3: Core Domain — Read Operations"
+date created: Saturday, February 14th 2026, 8:34:04 am
+date modified: Saturday, February 21st 2026, 7:04:41 pm
+---
+
 # Phase 3: Core Domain — Read Operations
 
 ## Status: NOT STARTED
@@ -6,7 +14,7 @@
 
 - [ ] Phase 2 complete
 - [ ] HTTP client handles all auth scenarios
-- [ ] `go test -race ./...` passes
+- [ ] `go test -race ./…` passes
 
 ## Goal
 
@@ -37,7 +45,7 @@ Each service gets read methods that call `client.Get()` or `client.GetV2()` and 
 
 ## Commands
 
-```
+```bash
 unifi clients list|get|blocked|lookup          (4) — V1 stat/sta, rest/user
 unifi devices list|get                          (2) — V1 stat/device
 unifi networks list|get                         (2) — V1 rest/networkconf
@@ -58,6 +66,7 @@ unifi system info|health|site-settings|snmp     (4) — *(already exists)*
 ## Implementation Pattern
 
 For each domain:
+
 1. Define struct in `internal/domain/`
 2. Add service method in `internal/service/`
 3. Add unit test with mock HTTP response
@@ -70,4 +79,4 @@ For each domain:
 - [ ] Every get command returns detail view
 - [ ] `--output json|yaml` works on every command
 - [ ] Each service has unit tests with mock HTTP responses
-- [ ] `go test -race ./...` passes
+- [ ] `go test -race ./…` passes
