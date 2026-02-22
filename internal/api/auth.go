@@ -70,7 +70,7 @@ func login(ctx context.Context, httpClient *http.Client, baseURL, loginPath, use
 func logout(ctx context.Context, httpClient *http.Client, baseURL, logoutPath, csrfToken string) error {
 	url := baseURL + logoutPath
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, http.NoBody)
 	if err != nil {
 		return fmt.Errorf("creating logout request: %w", err)
 	}

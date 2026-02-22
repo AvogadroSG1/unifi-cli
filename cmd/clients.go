@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -307,19 +308,19 @@ func newClientsAuthorizeGuestCmd() *cobra.Command {
 				svc := service.NewClientService(client)
 
 				details := map[string]string{
-					"Minutes": fmt.Sprintf("%d", minutes),
+					"Minutes": strconv.Itoa(minutes),
 				}
 
 				if up > 0 {
-					details["Up (Kbps)"] = fmt.Sprintf("%d", up)
+					details["Up (Kbps)"] = strconv.Itoa(up)
 				}
 
 				if down > 0 {
-					details["Down (Kbps)"] = fmt.Sprintf("%d", down)
+					details["Down (Kbps)"] = strconv.Itoa(down)
 				}
 
 				if bytes > 0 {
-					details["Bytes (MB)"] = fmt.Sprintf("%d", bytes)
+					details["Bytes (MB)"] = strconv.Itoa(bytes)
 				}
 
 				preview := confirm.FormatAction("Authorize guest", "client", mac, details)
@@ -509,7 +510,7 @@ func newClientsSetIPCmd() *cobra.Command {
 				if cmd.Flags().Changed("use-fixedip") {
 					val, _ := cmd.Flags().GetBool("use-fixedip")
 					params.UseFixedIP = &val
-					details["Use fixed IP"] = fmt.Sprintf("%v", val)
+					details["Use fixed IP"] = strconv.FormatBool(val)
 				}
 
 				if dnsRecord != "" {
@@ -520,7 +521,7 @@ func newClientsSetIPCmd() *cobra.Command {
 				if cmd.Flags().Changed("dns-enabled") {
 					val, _ := cmd.Flags().GetBool("dns-enabled")
 					params.DNSEnabled = &val
-					details["DNS enabled"] = fmt.Sprintf("%v", val)
+					details["DNS enabled"] = strconv.FormatBool(val)
 				}
 
 				preview := confirm.FormatAction("Set IP", "client", mac, details)

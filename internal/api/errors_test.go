@@ -12,7 +12,7 @@ func TestAuthError_Unwrap(t *testing.T) {
 
 	err := &AuthError{Message: "bad credentials"}
 
-	assert.True(t, errors.Is(err, ErrAuth))
+	assert.ErrorIs(t, err, ErrAuth)
 	assert.Contains(t, err.Error(), "bad credentials")
 }
 
@@ -44,9 +44,9 @@ func TestAPIError_Unwrap(t *testing.T) {
 		err := &APIError{StatusCode: tt.status, Message: "test", Endpoint: "/api/test"}
 
 		if tt.sentinel != nil {
-			assert.True(t, errors.Is(err, tt.sentinel), "status %d should match sentinel", tt.status)
+			assert.ErrorIs(t, err, tt.sentinel, "status %d should match sentinel", tt.status)
 		} else {
-			assert.Nil(t, err.Unwrap(), "status %d should have nil unwrap", tt.status)
+			assert.NoError(t, err.Unwrap(), "status %d should have nil unwrap", tt.status)
 		}
 	}
 }
@@ -56,7 +56,7 @@ func TestConnectionError_Unwrap(t *testing.T) {
 
 	err := &ConnectionError{Host: "192.168.1.1", Cause: errors.New("refused")}
 
-	assert.True(t, errors.Is(err, ErrConnection))
+	assert.ErrorIs(t, err, ErrConnection)
 	assert.Contains(t, err.Error(), "192.168.1.1")
 	assert.Contains(t, err.Error(), "refused")
 }

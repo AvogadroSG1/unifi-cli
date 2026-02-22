@@ -36,7 +36,7 @@ func (s *UserGroupService) List(ctx context.Context) ([]domain.UserGroup, error)
 
 // GetRaw retrieves a single user group as a raw map.
 func (s *UserGroupService) GetRaw(ctx context.Context, id string) (map[string]any, error) {
-	data, err := s.client.Get(ctx, fmt.Sprintf("rest/usergroup/%s", id))
+	data, err := s.client.Get(ctx, "rest/usergroup/"+id)
 	if err != nil {
 		return nil, fmt.Errorf("getting user group %s: %w", id, err)
 	}
@@ -65,7 +65,7 @@ func (s *UserGroupService) Update(ctx context.Context, id string, updates map[st
 		existing[k] = v
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/usergroup/%s", id), existing)
+	_, err = s.client.Put(ctx, "rest/usergroup/"+id, existing)
 	if err != nil {
 		return fmt.Errorf("updating user group %s: %w", id, err)
 	}

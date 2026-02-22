@@ -2,8 +2,10 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -77,8 +79,8 @@ func newPortForwardsToggleCmd() *cobra.Command {
 				name, _ := existing["name"].(string)
 				details := map[string]string{
 					"Name":    name,
-					"Current": fmt.Sprintf("%v", currentEnabled),
-					"New":     fmt.Sprintf("%v", !currentEnabled),
+					"Current": strconv.FormatBool(currentEnabled),
+					"New":     strconv.FormatBool(!currentEnabled),
 				}
 
 				preview := confirm.FormatAction("Toggle", "port forward", id, details)
@@ -271,7 +273,7 @@ func newPortForwardsUpdateCmd() *cobra.Command {
 				}
 
 				if len(updates) == 0 {
-					return fmt.Errorf("no updates specified")
+					return errors.New("no updates specified")
 				}
 
 				name, _ := existing["name"].(string)

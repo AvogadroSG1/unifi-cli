@@ -46,7 +46,7 @@ func (s *VPNService) List(ctx context.Context) ([]domain.VPN, error) {
 
 // GetRaw retrieves a single VPN config as a raw map.
 func (s *VPNService) GetRaw(ctx context.Context, id string) (map[string]any, error) {
-	data, err := s.client.Get(ctx, fmt.Sprintf("rest/networkconf/%s", id))
+	data, err := s.client.Get(ctx, "rest/networkconf/"+id)
 	if err != nil {
 		return nil, fmt.Errorf("getting VPN config %s: %w", id, err)
 	}
@@ -66,7 +66,7 @@ func (s *VPNService) Toggle(ctx context.Context, id string) (bool, error) {
 
 	payload := map[string]any{"enabled": newEnabled}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/networkconf/%s", id), payload)
+	_, err = s.client.Put(ctx, "rest/networkconf/"+id, payload)
 	if err != nil {
 		return false, fmt.Errorf("toggling VPN %s: %w", id, err)
 	}
@@ -78,7 +78,7 @@ func (s *VPNService) Toggle(ctx context.Context, id string) (bool, error) {
 func (s *VPNService) SetState(ctx context.Context, id string, enabled bool) error {
 	payload := map[string]any{"enabled": enabled}
 
-	_, err := s.client.Put(ctx, fmt.Sprintf("rest/networkconf/%s", id), payload)
+	_, err := s.client.Put(ctx, "rest/networkconf/"+id, payload)
 	if err != nil {
 		return fmt.Errorf("setting VPN %s state: %w", id, err)
 	}

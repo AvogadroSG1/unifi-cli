@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
@@ -10,7 +11,7 @@ import (
 )
 
 // ErrClientNotFound is returned when a client cannot be found by MAC.
-var ErrClientNotFound = fmt.Errorf("client not found")
+var ErrClientNotFound = errors.New("client not found")
 
 // ClientService provides operations for network clients.
 type ClientService struct {
@@ -210,7 +211,7 @@ func (s *ClientService) Rename(ctx context.Context, mac, name string) error {
 		"name": name,
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/user/%s", found.ID), payload)
+	_, err = s.client.Put(ctx, "rest/user/"+found.ID, payload)
 	if err != nil {
 		return fmt.Errorf("renaming client %s: %w", mac, err)
 	}
@@ -252,7 +253,7 @@ func (s *ClientService) SetIP(ctx context.Context, params SetIPParams) error {
 		payload["local_dns_record_enabled"] = *params.DNSEnabled
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/user/%s", found.ID), payload)
+	_, err = s.client.Put(ctx, "rest/user/"+found.ID, payload)
 	if err != nil {
 		return fmt.Errorf("setting IP for client %s: %w", params.MAC, err)
 	}

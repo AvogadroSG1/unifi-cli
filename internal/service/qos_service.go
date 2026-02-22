@@ -36,7 +36,7 @@ func (s *QoSService) List(ctx context.Context) ([]domain.QoSRule, error) {
 
 // GetRaw retrieves a single QoS rule as a raw map.
 func (s *QoSService) GetRaw(ctx context.Context, id string) (map[string]any, error) {
-	data, err := s.client.GetV2(ctx, fmt.Sprintf("qos-rules/%s", id))
+	data, err := s.client.GetV2(ctx, "qos-rules/"+id)
 	if err != nil {
 		return nil, fmt.Errorf("getting QoS rule %s: %w", id, err)
 	}
@@ -56,7 +56,7 @@ func (s *QoSService) Toggle(ctx context.Context, id string) (bool, error) {
 
 	payload := map[string]any{"enabled": newEnabled}
 
-	_, err = s.client.PutV2(ctx, fmt.Sprintf("qos-rules/%s", id), payload)
+	_, err = s.client.PutV2(ctx, "qos-rules/"+id, payload)
 	if err != nil {
 		return false, fmt.Errorf("toggling QoS rule %s: %w", id, err)
 	}
@@ -85,7 +85,7 @@ func (s *QoSService) Update(ctx context.Context, id string, updates map[string]a
 		existing[k] = v
 	}
 
-	_, err = s.client.PutV2(ctx, fmt.Sprintf("qos-rules/%s", id), existing)
+	_, err = s.client.PutV2(ctx, "qos-rules/"+id, existing)
 	if err != nil {
 		return fmt.Errorf("updating QoS rule %s: %w", id, err)
 	}
@@ -95,7 +95,7 @@ func (s *QoSService) Update(ctx context.Context, id string, updates map[string]a
 
 // Delete deletes a QoS rule.
 func (s *QoSService) Delete(ctx context.Context, id string) error {
-	_, err := s.client.DeleteV2(ctx, fmt.Sprintf("qos-rules/%s", id))
+	_, err := s.client.DeleteV2(ctx, "qos-rules/"+id)
 	if err != nil {
 		return fmt.Errorf("deleting QoS rule %s: %w", id, err)
 	}

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 
@@ -79,7 +80,7 @@ func newRoutesCreateCmd() *cobra.Command {
 
 			return runWithClient(func(ctx context.Context, client *api.Client, _ *config.Config) error {
 				params := map[string]any{
-					"name":                  name,
+					"name":                 name,
 					"static-route_network": network,
 					"static-route_nexthop": nexthop,
 					"type":                 "static-route",
@@ -196,7 +197,7 @@ func newRoutesUpdateCmd() *cobra.Command {
 				}
 
 				if len(updates) == 0 {
-					return fmt.Errorf("no updates specified")
+					return errors.New("no updates specified")
 				}
 
 				name, _ := existing["name"].(string)

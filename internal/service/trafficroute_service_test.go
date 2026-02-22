@@ -18,18 +18,18 @@ func TestTrafficRouteService_List(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode([]map[string]any{
 			{
-				"_id":                  "tr001",
-				"name":                 "VPN Route",
-				"enabled":              true,
-				"interface":            "wg0",
-				"kill_switch_enabled":  true,
+				"_id":                 "tr001",
+				"name":                "VPN Route",
+				"enabled":             true,
+				"interface":           "wg0",
+				"kill_switch_enabled": true,
 			},
 			{
-				"_id":                  "tr002",
-				"name":                 "Direct Route",
-				"enabled":              false,
-				"interface":            "eth0",
-				"kill_switch_enabled":  false,
+				"_id":                 "tr002",
+				"name":                "Direct Route",
+				"enabled":             false,
+				"interface":           "eth0",
+				"kill_switch_enabled": false,
 			},
 		})
 	})

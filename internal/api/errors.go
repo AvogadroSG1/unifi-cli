@@ -26,7 +26,7 @@ func (e *AuthError) Error() string {
 		return fmt.Sprintf("auth error: %s: %v", e.Message, e.Cause)
 	}
 
-	return fmt.Sprintf("auth error: %s", e.Message)
+	return "auth error: " + e.Message
 }
 
 func (e *AuthError) Unwrap() error {
@@ -45,14 +45,14 @@ func (e *APIError) Error() string {
 }
 
 func (e *APIError) Unwrap() error {
-	switch {
-	case e.StatusCode == 401:
+	switch e.StatusCode {
+	case 401:
 		return ErrAuth
-	case e.StatusCode == 403:
+	case 403:
 		return ErrForbidden
-	case e.StatusCode == 404:
+	case 404:
 		return ErrNotFound
-	case e.StatusCode == 409:
+	case 409:
 		return ErrConflict
 	default:
 		return nil

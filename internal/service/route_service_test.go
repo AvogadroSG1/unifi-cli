@@ -19,22 +19,22 @@ func TestRouteService_List(t *testing.T) {
 			"meta": map[string]string{"rc": "ok"},
 			"data": []map[string]any{
 				{
-					"_id":                    "rt001",
-					"name":                   "VPN Route",
-					"static-route_network":   "10.0.0.0/24",
-					"static-route_nexthop":   "192.168.1.1",
-					"static-route_distance":  1,
-					"enabled":                true,
-					"type":                   "static-route",
+					"_id":                   "rt001",
+					"name":                  "VPN Route",
+					"static-route_network":  "10.0.0.0/24",
+					"static-route_nexthop":  "192.168.1.1",
+					"static-route_distance": 1,
+					"enabled":               true,
+					"type":                  "static-route",
 				},
 				{
-					"_id":                    "rt002",
-					"name":                   "Office Route",
-					"static-route_network":   "172.16.0.0/16",
-					"static-route_nexthop":   "192.168.1.254",
-					"static-route_distance":  10,
-					"enabled":                false,
-					"type":                   "static-route",
+					"_id":                   "rt002",
+					"name":                  "Office Route",
+					"static-route_network":  "172.16.0.0/16",
+					"static-route_nexthop":  "192.168.1.254",
+					"static-route_distance": 10,
+					"enabled":               false,
+					"type":                  "static-route",
 				},
 			},
 		})
@@ -77,7 +77,7 @@ func TestRouteService_Create(t *testing.T) {
 	svc := NewRouteService(client)
 
 	result, err := svc.Create(ctx, map[string]any{
-		"name":                  "Lab Route",
+		"name":                 "Lab Route",
 		"static-route_network": "10.10.0.0/24",
 		"static-route_nexthop": "192.168.1.1",
 		"type":                 "static-route",

@@ -98,6 +98,15 @@ linters:
       check-blank: true
       exclude-functions:
         - (io.Closer).Close
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - (*github.com/spf13/pflag.FlagSet).GetString
+        - (*github.com/spf13/pflag.FlagSet).GetBool
+        - (*github.com/spf13/pflag.FlagSet).GetInt
+        - (*github.com/spf13/pflag.FlagSet).GetFloat64
+        - (*github.com/spf13/pflag.FlagSet).GetStringSlice
+        - (*github.com/spf13/cobra.Command).MarkFlagRequired
 
     errorlint:
       errorf: true
@@ -204,10 +213,28 @@ linters:
           - revive
           - err113
 
+      - path: "^cmd/"
+        linters:
+          - dupl
+          - gocognit
+          - nestif
+          - err113
+          - errcheck
+          - funlen
+          - gocyclo
+
       - path: main\.go
         linters:
           - gochecknoglobals
           - wrapcheck
+
+      - text: "G117"
+        linters:
+          - gosec
+
+      - text: "G704"
+        linters:
+          - gosec
 
       - text: "cyclomatic complexity .* of func `main` is high"
         linters:

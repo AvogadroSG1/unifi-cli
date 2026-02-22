@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -75,8 +76,8 @@ func newVPNToggleCmd() *cobra.Command {
 				name, _ := existing["name"].(string)
 				details := map[string]string{
 					"Name":    name,
-					"Current": fmt.Sprintf("%v", currentEnabled),
-					"New":     fmt.Sprintf("%v", !currentEnabled),
+					"Current": strconv.FormatBool(currentEnabled),
+					"New":     strconv.FormatBool(!currentEnabled),
 				}
 
 				preview := confirm.FormatAction("Toggle", "VPN configuration", id, details)
@@ -137,8 +138,8 @@ func newVPNSetStateCmd() *cobra.Command {
 				name, _ := existing["name"].(string)
 				details := map[string]string{
 					"Name":    name,
-					"Current": fmt.Sprintf("%v", currentEnabled),
-					"New":     fmt.Sprintf("%v", enabled),
+					"Current": strconv.FormatBool(currentEnabled),
+					"New":     strconv.FormatBool(enabled),
 				}
 
 				preview := confirm.FormatAction("Set state", "VPN configuration", id, details)

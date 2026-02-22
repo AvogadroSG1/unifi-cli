@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -39,7 +40,7 @@ func (s *SystemService) GetSystemInfo(ctx context.Context) (*domain.SystemInfo, 
 	}
 
 	if len(infos) == 0 {
-		return nil, fmt.Errorf("no system info returned")
+		return nil, errors.New("no system info returned")
 	}
 
 	info := &infos[0]
@@ -97,7 +98,7 @@ func (s *SystemService) GetSNMPSettings(ctx context.Context) (*domain.SNMPSettin
 	}
 
 	if len(settings) == 0 {
-		return nil, fmt.Errorf("no SNMP settings returned")
+		return nil, errors.New("no SNMP settings returned")
 	}
 
 	return &settings[0], nil
@@ -127,7 +128,7 @@ func (s *SystemService) UpdateSNMPSettings(ctx context.Context, enabled bool, co
 		payload["community"] = community
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("set/setting/snmp/%s", existing.ID), payload)
+	_, err = s.client.Put(ctx, "set/setting/snmp/"+existing.ID, payload)
 	if err != nil {
 		return fmt.Errorf("updating SNMP settings: %w", err)
 	}

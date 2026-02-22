@@ -36,7 +36,7 @@ func (s *PortForwardService) List(ctx context.Context) ([]domain.PortForward, er
 
 // GetRaw retrieves a single port forward rule as a raw map.
 func (s *PortForwardService) GetRaw(ctx context.Context, id string) (map[string]any, error) {
-	data, err := s.client.Get(ctx, fmt.Sprintf("rest/portforward/%s", id))
+	data, err := s.client.Get(ctx, "rest/portforward/"+id)
 	if err != nil {
 		return nil, fmt.Errorf("getting port forward %s: %w", id, err)
 	}
@@ -56,7 +56,7 @@ func (s *PortForwardService) Toggle(ctx context.Context, id string) (bool, error
 
 	payload := map[string]any{"enabled": newEnabled}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/portforward/%s", id), payload)
+	_, err = s.client.Put(ctx, "rest/portforward/"+id, payload)
 	if err != nil {
 		return false, fmt.Errorf("toggling port forward %s: %w", id, err)
 	}
@@ -85,7 +85,7 @@ func (s *PortForwardService) Update(ctx context.Context, id string, updates map[
 		existing[k] = v
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/portforward/%s", id), existing)
+	_, err = s.client.Put(ctx, "rest/portforward/"+id, existing)
 	if err != nil {
 		return fmt.Errorf("updating port forward %s: %w", id, err)
 	}
@@ -95,7 +95,7 @@ func (s *PortForwardService) Update(ctx context.Context, id string, updates map[
 
 // Delete deletes a port forwarding rule.
 func (s *PortForwardService) Delete(ctx context.Context, id string) error {
-	_, err := s.client.Delete(ctx, fmt.Sprintf("rest/portforward/%s", id))
+	_, err := s.client.Delete(ctx, "rest/portforward/"+id)
 	if err != nil {
 		return fmt.Errorf("deleting port forward %s: %w", id, err)
 	}

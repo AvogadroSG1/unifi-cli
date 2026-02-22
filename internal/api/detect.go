@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -40,7 +41,7 @@ func ParseControllerType(s string) ControllerType {
 // detectPreLogin probes the base URL without credentials to determine
 // if this is a UniFi OS controller (returns 200) or standalone (redirects).
 func detectPreLogin(ctx context.Context, httpClient *http.Client, baseURL string) (bool, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL, http.NoBody)
 	if err != nil {
 		return false, fmt.Errorf("creating detection request: %w", err)
 	}
@@ -129,12 +130,12 @@ func detectPostLogin(ctx context.Context, httpClient *http.Client, baseURL strin
 		return false, nil
 	}
 
-	return false, fmt.Errorf("post-login detection: neither proxy nor direct endpoint responded")
+	return false, errors.New("post-login detection: neither proxy nor direct endpoint responded")
 }
 
 // probeEndpoint checks if an endpoint returns a successful response.
 func probeEndpoint(ctx context.Context, httpClient *http.Client, url string) bool {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
 	if err != nil {
 		return false
 	}

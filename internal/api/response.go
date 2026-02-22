@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 )
 
@@ -40,7 +41,7 @@ func ParseV2Response(body []byte) (json.RawMessage, error) {
 	// V2 responses are typically the raw JSON data without an envelope.
 	// Validate it's valid JSON.
 	if !json.Valid(body) {
-		return nil, fmt.Errorf("invalid JSON in V2 response")
+		return nil, errors.New("invalid JSON in V2 response")
 	}
 
 	return json.RawMessage(body), nil

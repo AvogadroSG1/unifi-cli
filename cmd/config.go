@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -125,7 +126,7 @@ func newConfigUseProfileCmd() *cobra.Command {
 		RunE: func(_ *cobra.Command, args []string) error {
 			name := strings.TrimSpace(args[0])
 			if name == "" {
-				return fmt.Errorf("profile name is required")
+				return errors.New("profile name is required")
 			}
 
 			if err := config.SetDefaultProfile(name); err != nil {

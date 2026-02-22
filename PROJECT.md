@@ -3,8 +3,9 @@ title: UniFi CLI — Project Design
 aliases: [UniFi CLI — Project Design]
 linter-yaml-title-alias: UniFi CLI — Project Design
 date created: Saturday, February 14th 2026, 8:33:23 am
-date modified: Saturday, February 21st 2026, 7:04:26 pm
+date modified: Sunday, February 22nd 2026, 7:02:55 am
 ---
+
 # UniFi CLI — Project Design
 
 ## Overview

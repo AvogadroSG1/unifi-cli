@@ -2,10 +2,10 @@ package domain
 
 // Event represents a UniFi event log entry.
 type Event struct {
-	ID        string `json:"_id"       table:"id"`
-	Timestamp int64  `json:"datetime"  table:"timestamp"`
-	Message   string `json:"msg"       table:"message"`
-	Type      string `json:"key"       table:"type"`
+	ID        string `json:"_id"      table:"id"`
+	Timestamp int64  `json:"datetime" table:"timestamp"`
+	Message   string `json:"msg"      table:"message"`
+	Type      string `json:"key"      table:"type"`
 }
 
 // Alarm represents a UniFi alarm entry.

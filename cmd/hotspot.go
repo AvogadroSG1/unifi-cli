@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -69,12 +70,12 @@ func newHotspotCreateVoucherCmd() *cobra.Command {
 				svc := service.NewHotspotService(client)
 
 				details := map[string]string{
-					"Count":          fmt.Sprintf("%d", count),
-					"Expire minutes": fmt.Sprintf("%d", expireMinutes),
+					"Count":          strconv.Itoa(count),
+					"Expire minutes": strconv.Itoa(expireMinutes),
 				}
 
 				if quota > 0 {
-					details["Quota"] = fmt.Sprintf("%d", quota)
+					details["Quota"] = strconv.Itoa(quota)
 				}
 
 				if note != "" {

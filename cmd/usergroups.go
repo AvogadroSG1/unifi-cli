@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 
@@ -154,7 +155,7 @@ func newUserGroupsUpdateCmd() *cobra.Command {
 				}
 
 				if len(updates) == 0 {
-					return fmt.Errorf("no updates specified")
+					return errors.New("no updates specified")
 				}
 
 				name, _ := existing["name"].(string)

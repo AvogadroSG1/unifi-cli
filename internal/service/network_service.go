@@ -51,7 +51,7 @@ func (s *NetworkService) ListWLANs(ctx context.Context) ([]domain.WLAN, error) {
 
 // GetRawNetwork retrieves a single network as a raw map.
 func (s *NetworkService) GetRawNetwork(ctx context.Context, id string) (map[string]any, error) {
-	data, err := s.client.Get(ctx, fmt.Sprintf("rest/networkconf/%s", id))
+	data, err := s.client.Get(ctx, "rest/networkconf/"+id)
 	if err != nil {
 		return nil, fmt.Errorf("getting network %s: %w", id, err)
 	}
@@ -61,7 +61,7 @@ func (s *NetworkService) GetRawNetwork(ctx context.Context, id string) (map[stri
 
 // GetRawWLAN retrieves a single WLAN as a raw map.
 func (s *NetworkService) GetRawWLAN(ctx context.Context, id string) (map[string]any, error) {
-	data, err := s.client.Get(ctx, fmt.Sprintf("rest/wlanconf/%s", id))
+	data, err := s.client.Get(ctx, "rest/wlanconf/"+id)
 	if err != nil {
 		return nil, fmt.Errorf("getting WLAN %s: %w", id, err)
 	}
@@ -81,7 +81,7 @@ func (s *NetworkService) ToggleWLAN(ctx context.Context, id string) (bool, error
 
 	payload := map[string]any{"enabled": newEnabled}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/wlanconf/%s", id), payload)
+	_, err = s.client.Put(ctx, "rest/wlanconf/"+id, payload)
 	if err != nil {
 		return false, fmt.Errorf("toggling WLAN %s: %w", id, err)
 	}
@@ -110,7 +110,7 @@ func (s *NetworkService) UpdateNetwork(ctx context.Context, id string, updates m
 		existing[k] = v
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/networkconf/%s", id), existing)
+	_, err = s.client.Put(ctx, "rest/networkconf/"+id, existing)
 	if err != nil {
 		return fmt.Errorf("updating network %s: %w", id, err)
 	}
@@ -120,7 +120,7 @@ func (s *NetworkService) UpdateNetwork(ctx context.Context, id string, updates m
 
 // DeleteNetwork deletes a network configuration.
 func (s *NetworkService) DeleteNetwork(ctx context.Context, id string) error {
-	_, err := s.client.Delete(ctx, fmt.Sprintf("rest/networkconf/%s", id))
+	_, err := s.client.Delete(ctx, "rest/networkconf/"+id)
 	if err != nil {
 		return fmt.Errorf("deleting network %s: %w", id, err)
 	}
@@ -149,7 +149,7 @@ func (s *NetworkService) UpdateWLAN(ctx context.Context, id string, updates map[
 		existing[k] = v
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/wlanconf/%s", id), existing)
+	_, err = s.client.Put(ctx, "rest/wlanconf/"+id, existing)
 	if err != nil {
 		return fmt.Errorf("updating WLAN %s: %w", id, err)
 	}
@@ -159,7 +159,7 @@ func (s *NetworkService) UpdateWLAN(ctx context.Context, id string, updates map[
 
 // DeleteWLAN deletes a wireless network.
 func (s *NetworkService) DeleteWLAN(ctx context.Context, id string) error {
-	_, err := s.client.Delete(ctx, fmt.Sprintf("rest/wlanconf/%s", id))
+	_, err := s.client.Delete(ctx, "rest/wlanconf/"+id)
 	if err != nil {
 		return fmt.Errorf("deleting WLAN %s: %w", id, err)
 	}

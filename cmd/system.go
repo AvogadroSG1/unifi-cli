@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -121,7 +122,7 @@ func newSystemUpdateSNMPCmd() *cobra.Command {
 				svc := service.NewSystemService(client)
 
 				details := map[string]string{
-					"Enabled": fmt.Sprintf("%v", enabled),
+					"Enabled": strconv.FormatBool(enabled),
 				}
 
 				if community != "" {
@@ -158,4 +159,3 @@ func newSystemUpdateSNMPCmd() *cobra.Command {
 
 	return cmd
 }
-

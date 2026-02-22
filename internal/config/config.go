@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -65,7 +66,8 @@ func Load(v *viper.Viper) (*Config, error) {
 
 	if err := loadConfigFile(v); err != nil {
 		// Config file is optional — only error on parse failures, not missing file.
-		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
+		var configFileNotFoundError viper.ConfigFileNotFoundError
+		if !errors.As(err, &configFileNotFoundError) {
 			return nil, fmt.Errorf("loading config file: %w", err)
 		}
 	}
@@ -84,15 +86,15 @@ func Load(v *viper.Viper) (*Config, error) {
 // Validate checks that required fields are present.
 func (c *Config) Validate() error {
 	if c.Host == "" {
-		return fmt.Errorf("host is required (set via --host, UNIFI_HOST, or config file)")
+		return errors.New("host is required (set via --host, UNIFI_HOST, or config file)")
 	}
 
 	if c.Username == "" {
-		return fmt.Errorf("username is required (set via --username, UNIFI_USERNAME, or config file)")
+		return errors.New("username is required (set via --username, UNIFI_USERNAME, or config file)")
 	}
 
 	if c.Password == "" {
-		return fmt.Errorf("password is required (set via --password, UNIFI_PASSWORD, or config file)")
+		return errors.New("password is required (set via --password, UNIFI_PASSWORD, or config file)")
 	}
 
 	return nil
@@ -170,7 +172,7 @@ func applyProfile(v *viper.Viper) {
 }
 
 // isExplicitlySet checks if a key was set by a flag or env var (not just default).
-func isExplicitlySet(v *viper.Viper, key string) bool {
+func isExplicitlySet(_ *viper.Viper, key string) bool {
 	// Check if env var is set.
 	envKey := envPrefix + "_" + strings.ToUpper(strings.ReplaceAll(key, "-", "_"))
 	if _, ok := os.LookupEnv(envKey); ok {

@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
@@ -10,7 +11,7 @@ import (
 )
 
 // ErrDeviceNotFound is returned when a device cannot be found by MAC.
-var ErrDeviceNotFound = fmt.Errorf("device not found")
+var ErrDeviceNotFound = errors.New("device not found")
 
 // DeviceService provides operations for network devices.
 type DeviceService struct {
@@ -79,7 +80,7 @@ func (s *DeviceService) Rename(ctx context.Context, mac, name string) error {
 		"name": name,
 	}
 
-	_, err = s.client.Put(ctx, fmt.Sprintf("rest/device/%s", found.ID), payload)
+	_, err = s.client.Put(ctx, "rest/device/"+found.ID, payload)
 	if err != nil {
 		return fmt.Errorf("renaming device %s: %w", mac, err)
 	}
