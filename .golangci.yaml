@@ -91,7 +91,6 @@ linters:
     goconst:
       min-len: 3
       min-occurrences: 3
-      ignore-tests: false
 
     errcheck:
       check-type-assertions: false
@@ -184,8 +183,6 @@ linters:
     testifylint:
       enable-all: true
 
-    gosec:
-      tests: true
 
     perfsprint:
       int-conversion: true
