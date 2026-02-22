@@ -5,7 +5,7 @@ COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 BUILD_DATE := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS := -ldflags "-s -w -X $(MODULE)/cmd.version=$(VERSION) -X $(MODULE)/cmd.commit=$(COMMIT) -X $(MODULE)/cmd.buildDate=$(BUILD_DATE)"
 
-.PHONY: build test lint clean install run tidy fmt vet cover ci
+.PHONY: build test lint clean install run tidy fmt vet cover ci install-skill
 
 ## build: Build the binary
 build:
@@ -62,6 +62,9 @@ run: build
 ## ci: Run the same checks as GitHub Actions (lint, test, build)
 ci: lint test build
 
+## install-skill: Symlink Claude Code skill to ~/.claude/skills/
+install-skill:
+	ln -sfn $(CURDIR)/skill/unifi-cli $(HOME)/.claude/skills/unifi-cli
 
 ## help: Show this help
 help:

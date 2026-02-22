@@ -339,6 +339,30 @@ unifi wlans toggle abc123 --yes
 unifi networks delete net123 --dry-run
 ```
 
+## Claude Code Skill
+
+The repo includes a [Claude Code](https://claude.ai/claude-code) skill that gives Claude context about every command, flag, and filter key in the CLI. When active, Claude can generate correct `unifi` commands, help with scripting, and advise on CLI vs MCP usage.
+
+### Install
+
+```bash
+# Symlink from repo
+make install-skill
+
+# Or manually
+ln -sfn "$(pwd)/skill/unifi-cli" ~/.claude/skills/unifi-cli
+```
+
+The skill activates automatically when you mention UniFi in a Claude Code session.
+
+### Validate config
+
+The skill includes a config validator:
+
+```bash
+python3 skill/unifi-cli/scripts/validate_config.py
+```
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, architecture overview, and a step-by-step guide to adding new commands.
