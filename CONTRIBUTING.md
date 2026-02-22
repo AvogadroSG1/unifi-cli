@@ -53,26 +53,28 @@ All three must pass before submitting a PR.
 
 ### Layer diagram
 
-```
-┌──────────────────────────────────────────────────┐
-│                    cmd/                           │  Cobra command definitions
-│         (one file per domain, e.g. clients.go)   │  Parse flags, call services
-├──────────────────────────────────────────────────┤
-│               internal/service/                  │  Business logic
-│     (one service per domain, e.g.                │  Calls API client, returns
-│      client_service.go)                          │  domain structs
-├──────────────────────────────────────────────────┤
-│               internal/api/                      │  HTTP client, auth,
-│         (client.go, auth.go, detect.go)          │  controller detection
-├──────────────────────────────────────────────────┤
-│           UniFi Network Controller               │  V1 + V2 REST APIs
-└──────────────────────────────────────────────────┘
+```mermaid
+graph TD
+    CMD["<b>cmd/</b><br/>Cobra command definitions<br/><i>one file per domain, e.g. clients.go</i>"]
+    SVC["<b>internal/service/</b><br/>Business logic<br/><i>one service per domain, e.g. client_service.go</i>"]
+    API["<b>internal/api/</b><br/>HTTP client, auth, controller detection<br/><i>client.go, auth.go, detect.go</i>"]
+    CTL["<b>UniFi Network Controller</b><br/>V1 + V2 REST APIs"]
 
- internal/domain/    Pure data structs (no behavior), JSON + table tags
- internal/config/    Viper config loading, profile support, env binding
- internal/output/    Formatter interface: table, JSON, YAML
- internal/confirm/   Mutation confirmation UX (--yes, --dry-run)
- internal/validate/  Input validation helpers (MAC, IP, port, CIDR, required)
+    CMD --> SVC
+    SVC --> API
+    API --> CTL
+
+    DOM["<b>internal/domain/</b><br/>Pure data structs, JSON + table tags"]
+    CFG["<b>internal/config/</b><br/>Viper config, profiles, env binding"]
+    OUT["<b>internal/output/</b><br/>Formatter: table, JSON, YAML"]
+    CON["<b>internal/confirm/</b><br/>Mutation UX: --yes, --dry-run"]
+    VAL["<b>internal/validate/</b><br/>Input validation: MAC, IP, port, CIDR"]
+
+    SVC -.-> DOM
+    CMD -.-> CFG
+    CMD -.-> OUT
+    CMD -.-> CON
+    CMD -.-> VAL
 ```
 
 ### Package reference
