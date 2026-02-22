@@ -35,6 +35,14 @@ func newPortForwardsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all port forwarding rules",
+		Example: `  # List all port forwarding rules
+  unifi port-forwards list
+
+  # Filter by name
+  unifi port-forwards list --filter name=SSH
+
+  # Output as JSON
+  unifi port-forwards list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewPortForwardService(client)
@@ -58,6 +66,11 @@ func newPortForwardsToggleCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "toggle",
 		Short: "Toggle a port forward rule on/off",
+		Example: `  # Toggle a port forward rule
+  unifi port-forwards toggle --id abc123
+
+  # Skip confirmation
+  unifi port-forwards toggle --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -119,6 +132,11 @@ func newPortForwardsCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new port forwarding rule",
+		Example: `  # Forward external port 8080 to internal host
+  unifi port-forwards create --name "Web Server" --dst-port 8080 --fwd-port 80 --fwd-ip 192.168.1.50
+
+  # Forward SSH with TCP-only protocol
+  unifi port-forwards create --name "SSH" --dst-port 2222 --fwd-port 22 --fwd-ip 192.168.1.10 --proto tcp`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			dstPort, _ := cmd.Flags().GetString("dst-port")
@@ -220,6 +238,11 @@ func newPortForwardsUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update",
 		Short: "Update a port forwarding rule",
+		Example: `  # Change forward IP
+  unifi port-forwards update --id abc123 --fwd-ip 192.168.1.60
+
+  # Update destination port
+  unifi port-forwards update --id abc123 --dst-port 9090 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -321,6 +344,11 @@ func newPortForwardsDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
 		Short: "Delete a port forwarding rule",
+		Example: `  # Delete a port forward rule
+  unifi port-forwards delete --id abc123
+
+  # Skip confirmation
+  unifi port-forwards delete --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

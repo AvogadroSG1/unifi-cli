@@ -32,6 +32,14 @@ func newVPNListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List VPN configurations",
+		Example: `  # List VPN configurations
+  unifi vpn list
+
+  # Filter by name
+  unifi vpn list --filter name=WireGuard
+
+  # Output as JSON
+  unifi vpn list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewVPNService(client)
@@ -55,6 +63,11 @@ func newVPNToggleCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "toggle",
 		Short: "Toggle a VPN configuration on/off",
+		Example: `  # Toggle a VPN on or off
+  unifi vpn toggle --id abc123
+
+  # Skip confirmation
+  unifi vpn toggle --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -116,6 +129,11 @@ func newVPNSetStateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "set-state",
 		Short: "Explicitly enable or disable a VPN configuration",
+		Example: `  # Enable a VPN
+  unifi vpn set-state --id abc123 --enabled
+
+  # Disable a VPN
+  unifi vpn set-state --id abc123 --enabled=false --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			enabled, _ := cmd.Flags().GetBool("enabled")

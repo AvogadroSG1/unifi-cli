@@ -32,6 +32,14 @@ func newHotspotVouchersCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "vouchers",
 		Short: "List hotspot vouchers",
+		Example: `  # List all vouchers
+  unifi hotspot vouchers
+
+  # Filter by note
+  unifi hotspot vouchers --filter note=event
+
+  # Output as JSON
+  unifi hotspot vouchers --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewHotspotService(client)
@@ -55,6 +63,14 @@ func newHotspotCreateVoucherCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create-voucher",
 		Short: "Create hotspot vouchers",
+		Example: `  # Create a single voucher valid for 24 hours
+  unifi hotspot create-voucher --expire-minutes 1440
+
+  # Create 5 vouchers with a note
+  unifi hotspot create-voucher --expire-minutes 60 --count 5 --note "Conference guests"
+
+  # Create with bandwidth limits
+  unifi hotspot create-voucher --expire-minutes 120 --up 1024 --down 2048 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			expireMinutes, _ := cmd.Flags().GetInt("expire-minutes")
 			count, _ := cmd.Flags().GetInt("count")
@@ -131,6 +147,11 @@ func newHotspotRevokeVoucherCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "revoke-voucher",
 		Short: "Revoke a voucher by ID",
+		Example: `  # Revoke a voucher
+  unifi hotspot revoke-voucher --id abc123
+
+  # Skip confirmation
+  unifi hotspot revoke-voucher --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

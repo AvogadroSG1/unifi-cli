@@ -35,6 +35,14 @@ func newWLANsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all wireless networks",
+		Example: `  # List all WLANs
+  unifi wlans list
+
+  # Filter by name
+  unifi wlans list --filter name=Guest
+
+  # Output as JSON
+  unifi wlans list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewNetworkService(client)
@@ -58,6 +66,11 @@ func newWLANsToggleCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "toggle",
 		Short: "Toggle a WLAN on/off",
+		Example: `  # Toggle a WLAN on or off
+  unifi wlans toggle --id abc123
+
+  # Skip confirmation
+  unifi wlans toggle --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -119,6 +132,11 @@ func newWLANsCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new wireless network",
+		Example: `  # Create a WPA-secured WLAN
+  unifi wlans create --name "Home WiFi" --security wpapsk --passphrase "s3cret!"
+
+  # Create an open WLAN
+  unifi wlans create --name "Guest" --security open --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			security, _ := cmd.Flags().GetString("security")
@@ -195,6 +213,11 @@ func newWLANsUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update",
 		Short: "Update a wireless network",
+		Example: `  # Change WLAN name
+  unifi wlans update --id abc123 --name "New SSID"
+
+  # Update passphrase
+  unifi wlans update --id abc123 --passphrase "newP@ss!" --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -277,6 +300,11 @@ func newWLANsDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
 		Short: "Delete a wireless network",
+		Example: `  # Delete a WLAN
+  unifi wlans delete --id abc123
+
+  # Skip confirmation
+  unifi wlans delete --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

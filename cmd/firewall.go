@@ -35,6 +35,14 @@ func newFirewallPoliciesCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "policies",
 		Short: "List firewall policies",
+		Example: `  # List all firewall policies
+  unifi firewall policies
+
+  # Filter by name
+  unifi firewall policies --filter name=Block
+
+  # Output as JSON
+  unifi firewall policies --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewFirewallService(client)
@@ -58,6 +66,11 @@ func newFirewallZonesCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "zones",
 		Short: "List firewall zones",
+		Example: `  # List firewall zones
+  unifi firewall zones
+
+  # Filter by name
+  unifi firewall zones --filter name=LAN`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewFirewallService(client)
@@ -81,6 +94,11 @@ func newFirewallIPGroupsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ip-groups",
 		Short: "List IP groups",
+		Example: `  # List IP groups
+  unifi firewall ip-groups
+
+  # Filter by name
+  unifi firewall ip-groups --filter name=Trusted`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewFirewallService(client)
@@ -104,6 +122,11 @@ func newFirewallToggleCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "toggle",
 		Short: "Toggle a firewall policy on/off",
+		Example: `  # Toggle a firewall policy
+  unifi firewall toggle --id abc123
+
+  # Skip confirmation
+  unifi firewall toggle --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -165,6 +188,11 @@ func newFirewallCreatePolicyCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create-policy",
 		Short: "Create a new firewall policy",
+		Example: `  # Create a firewall policy
+  unifi firewall create-policy --name "Block IoT" --action DROP
+
+  # Create and skip confirmation
+  unifi firewall create-policy --name "Allow VPN" --action ALLOW --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -238,6 +266,11 @@ func newFirewallDeletePolicyCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete-policy",
 		Short: "Delete a firewall policy",
+		Example: `  # Delete a firewall policy
+  unifi firewall delete-policy --id abc123
+
+  # Skip confirmation
+  unifi firewall delete-policy --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

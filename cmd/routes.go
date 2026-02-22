@@ -32,6 +32,14 @@ func newRoutesListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all static routes",
+		Example: `  # List all static routes
+  unifi routes list
+
+  # Filter by name
+  unifi routes list --filter name=VPN
+
+  # Output as JSON
+  unifi routes list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewRouteService(client)
@@ -55,6 +63,11 @@ func newRoutesCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new static route",
+		Example: `  # Create a static route
+  unifi routes create --name "Office subnet" --network 10.0.0.0/24 --nexthop 192.168.1.1
+
+  # Create with custom distance
+  unifi routes create --name "Backup" --network 10.1.0.0/16 --nexthop 192.168.1.254 --distance 10`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			network, _ := cmd.Flags().GetString("network")
@@ -151,6 +164,11 @@ func newRoutesUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update",
 		Short: "Update a static route",
+		Example: `  # Update next hop
+  unifi routes update --id abc123 --nexthop 192.168.1.254
+
+  # Rename a route
+  unifi routes update --id abc123 --name "New Route Name" --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

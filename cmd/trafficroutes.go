@@ -32,6 +32,14 @@ func newTrafficRoutesListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all traffic routes",
+		Example: `  # List all traffic routes
+  unifi traffic-routes list
+
+  # Filter by name
+  unifi traffic-routes list --filter name=VPN
+
+  # Output as JSON
+  unifi traffic-routes list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewTrafficRouteService(client)
@@ -55,6 +63,11 @@ func newTrafficRoutesToggleCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "toggle",
 		Short: "Toggle a traffic route on/off",
+		Example: `  # Toggle a traffic route
+  unifi traffic-routes toggle --id abc123
+
+  # Skip confirmation
+  unifi traffic-routes toggle --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -116,6 +129,11 @@ func newTrafficRoutesDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
 		Short: "Delete a traffic route",
+		Example: `  # Delete a traffic route
+  unifi traffic-routes delete --id abc123
+
+  # Skip confirmation
+  unifi traffic-routes delete --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

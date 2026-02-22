@@ -35,6 +35,14 @@ func newQoSListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all QoS rules",
+		Example: `  # List all QoS rules
+  unifi qos list
+
+  # Filter by name
+  unifi qos list --filter name=Gaming
+
+  # Output as JSON
+  unifi qos list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewQoSService(client)
@@ -58,6 +66,11 @@ func newQoSToggleCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "toggle",
 		Short: "Toggle a QoS rule on/off",
+		Example: `  # Toggle a QoS rule
+  unifi qos toggle --id abc123
+
+  # Skip confirmation
+  unifi qos toggle --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -119,6 +132,11 @@ func newQoSCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new QoS rule",
+		Example: `  # Create a QoS rule
+  unifi qos create --name "Gaming Priority"
+
+  # Create and skip confirmation
+  unifi qos create --name "Video Streaming" --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -182,6 +200,11 @@ func newQoSUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update",
 		Short: "Update a QoS rule",
+		Example: `  # Rename a QoS rule
+  unifi qos update --id abc123 --name "VoIP Priority"
+
+  # Disable a rule
+  unifi qos update --id abc123 --enabled=false --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -254,6 +277,11 @@ func newQoSDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
 		Short: "Delete a QoS rule",
+		Example: `  # Delete a QoS rule
+  unifi qos delete --id abc123
+
+  # Skip confirmation
+  unifi qos delete --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

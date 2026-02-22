@@ -29,6 +29,8 @@ func newConfigListProfilesCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "list-profiles",
 		Short: "Show all profiles from the config file",
+		Example: `  # List all configured profiles
+  unifi config list-profiles`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			profiles, defaultName, err := config.ListProfiles()
 			if err != nil {
@@ -61,6 +63,8 @@ func newConfigCurrentCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "current",
 		Short: "Show active profile name and resolved settings",
+		Example: `  # Show the active profile and resolved settings
+  unifi config current`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			// Resolve active profile without connecting to controller.
 			profileName := cfgViper.GetString("profile")
@@ -122,7 +126,12 @@ func newConfigUseProfileCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "use-profile [name]",
 		Short: "Set the default profile in the config file",
-		Args:  cobra.ExactArgs(1),
+		Example: `  # Switch to a named profile
+  unifi config use-profile home
+
+  # Switch to work profile
+  unifi config use-profile work`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(_ *cobra.Command, args []string) error {
 			name := strings.TrimSpace(args[0])
 			if name == "" {

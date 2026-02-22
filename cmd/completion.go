@@ -46,6 +46,11 @@ To load in current session:
 
 To install permanently:
   $ unifi completion bash > /etc/bash_completion.d/unifi`,
+		Example: `  # Add to ~/.bashrc
+  unifi completion bash >> ~/.bashrc
+
+  # Or source directly
+  source <(unifi completion bash)`,
 		DisableFlagsInUseLine: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Root().GenBashCompletionV2(os.Stdout, true)
@@ -64,6 +69,11 @@ To install:
 
 You may need to restart your shell or run:
   $ compinit`,
+		Example: `  # Install to fpath
+  unifi completion zsh > "${fpath[1]}/_unifi"
+
+  # Restart shell or run compinit
+  compinit`,
 		DisableFlagsInUseLine: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Root().GenZshCompletion(os.Stdout)
@@ -79,6 +89,8 @@ func newCompletionFishCmd() *cobra.Command {
 
 To install:
   $ unifi completion fish > ~/.config/fish/completions/unifi.fish`,
+		Example: `  # Install fish completions
+  unifi completion fish > ~/.config/fish/completions/unifi.fish`,
 		DisableFlagsInUseLine: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Root().GenFishCompletion(os.Stdout, true)

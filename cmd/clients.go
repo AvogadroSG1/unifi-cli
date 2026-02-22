@@ -41,6 +41,14 @@ func newClientsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List currently connected clients",
+		Example: `  # List connected clients
+  unifi clients list
+
+  # Filter by name
+  unifi clients list --filter name=Peters
+
+  # Output as JSON
+  unifi clients list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewClientService(client)
@@ -64,6 +72,11 @@ func newClientsAllCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "all",
 		Short: "List all known clients (including offline)",
+		Example: `  # List all known clients
+  unifi clients all
+
+  # Filter by IP address
+  unifi clients all --filter ip=192.168.1`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewClientService(client)
@@ -87,6 +100,11 @@ func newClientsBlockedCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "blocked",
 		Short: "List blocked clients",
+		Example: `  # List blocked clients
+  unifi clients blocked
+
+  # Filter by MAC address
+  unifi clients blocked --filter mac=aa:bb`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewClientService(client)
@@ -110,6 +128,11 @@ func newClientsLookupCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "lookup",
 		Short: "Look up a client by IP address",
+		Example: `  # Look up a client by IP
+  unifi clients lookup --ip 192.168.1.42
+
+  # Output as JSON
+  unifi clients lookup --ip 192.168.1.42 --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ip, _ := cmd.Flags().GetString("ip")
 
@@ -136,6 +159,11 @@ func newClientsBlockCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "block",
 		Short: "Block a client by MAC address",
+		Example: `  # Block a client by MAC address
+  unifi clients block --mac aa:bb:cc:dd:ee:ff
+
+  # Skip confirmation prompt
+  unifi clients block --mac aa:bb:cc:dd:ee:ff --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -190,6 +218,11 @@ func newClientsUnblockCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "unblock",
 		Short: "Unblock a client by MAC address",
+		Example: `  # Unblock a client
+  unifi clients unblock --mac aa:bb:cc:dd:ee:ff
+
+  # Preview without applying
+  unifi clients unblock --mac aa:bb:cc:dd:ee:ff --dry-run`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -244,6 +277,11 @@ func newClientsReconnectCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "reconnect",
 		Short: "Force a client to disconnect and reconnect",
+		Example: `  # Force a client to reconnect
+  unifi clients reconnect --mac aa:bb:cc:dd:ee:ff
+
+  # Skip confirmation
+  unifi clients reconnect --mac aa:bb:cc:dd:ee:ff --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -291,6 +329,11 @@ func newClientsAuthorizeGuestCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "authorize-guest",
 		Short: "Authorize a guest client",
+		Example: `  # Authorize a guest for 60 minutes
+  unifi clients authorize-guest --mac aa:bb:cc:dd:ee:ff --minutes 60
+
+  # Authorize with bandwidth limits
+  unifi clients authorize-guest --mac aa:bb:cc:dd:ee:ff --minutes 120 --up 1024 --down 2048`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			minutes, _ := cmd.Flags().GetInt("minutes")
@@ -369,6 +412,11 @@ func newClientsUnauthorizeGuestCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "unauthorize-guest",
 		Short: "Remove authorization for a guest client",
+		Example: `  # Remove guest authorization
+  unifi clients unauthorize-guest --mac aa:bb:cc:dd:ee:ff
+
+  # Skip confirmation
+  unifi clients unauthorize-guest --mac aa:bb:cc:dd:ee:ff --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -416,6 +464,11 @@ func newClientsRenameCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rename",
 		Short: "Rename a client",
+		Example: `  # Rename a client
+  unifi clients rename --mac aa:bb:cc:dd:ee:ff --name "Peters Laptop"
+
+  # Skip confirmation
+  unifi clients rename --mac aa:bb:cc:dd:ee:ff --name "Peters Laptop" --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			name, _ := cmd.Flags().GetString("name")
@@ -479,6 +532,11 @@ func newClientsSetIPCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "set-ip",
 		Short: "Set IP configuration for a client",
+		Example: `  # Assign a fixed IP to a client
+  unifi clients set-ip --mac aa:bb:cc:dd:ee:ff --fixed-ip 192.168.1.100 --use-fixedip
+
+  # Set a local DNS record
+  unifi clients set-ip --mac aa:bb:cc:dd:ee:ff --dns-record myhost --dns-enabled`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			fixedIP, _ := cmd.Flags().GetString("fixed-ip")

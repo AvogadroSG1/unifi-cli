@@ -35,6 +35,11 @@ func newSystemInfoCmd() *cobra.Command {
 		Use:   "info",
 		Short: "Display controller system information",
 		Long:  "Retrieves and displays the UniFi controller's system information including version, uptime, and IP address.",
+		Example: `  # Show controller system info
+  unifi system info
+
+  # Output as JSON
+  unifi system info --output json`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewSystemService(client)
@@ -55,6 +60,11 @@ func newSystemHealthCmd() *cobra.Command {
 		Use:   "health",
 		Short: "Display network health status",
 		Long:  "Retrieves network health data for all subsystems (WAN, LAN, WLAN).",
+		Example: `  # Show network health status
+  unifi system health
+
+  # Output as YAML
+  unifi system health --output yaml`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewSystemService(client)
@@ -74,6 +84,11 @@ func newSystemSiteSettingsCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "site-settings",
 		Short: "Display site settings",
+		Example: `  # Show site settings
+  unifi system site-settings
+
+  # Output as JSON
+  unifi system site-settings --output json`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewSystemService(client)
@@ -93,6 +108,11 @@ func newSystemSNMPCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "snmp",
 		Short: "Display SNMP settings",
+		Example: `  # Show current SNMP settings
+  unifi system snmp
+
+  # Output as JSON
+  unifi system snmp --output json`,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewSystemService(client)
@@ -112,6 +132,14 @@ func newSystemUpdateSNMPCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update-snmp",
 		Short: "Update SNMP settings",
+		Example: `  # Enable SNMP with a community string
+  unifi system update-snmp --enabled --community public
+
+  # Disable SNMP, skip confirmation
+  unifi system update-snmp --enabled=false --yes
+
+  # Preview changes without applying
+  unifi system update-snmp --enabled --community private --dry-run`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			enabled, _ := cmd.Flags().GetBool("enabled")
 			community, _ := cmd.Flags().GetString("community")

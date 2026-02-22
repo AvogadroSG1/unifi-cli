@@ -33,6 +33,14 @@ func newNetworksListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all networks",
+		Example: `  # List all networks
+  unifi networks list
+
+  # Filter by name
+  unifi networks list --filter name=LAN
+
+  # Output as JSON
+  unifi networks list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewNetworkService(client)
@@ -56,6 +64,11 @@ func newNetworksCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new network",
+		Example: `  # Create a corporate network
+  unifi networks create --name "Office LAN" --purpose corporate
+
+  # Create a VLAN-tagged network
+  unifi networks create --name "IoT" --purpose corporate --vlan-enabled --vlan 100`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			purpose, _ := cmd.Flags().GetString("purpose")
@@ -137,6 +150,11 @@ func newNetworksUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update",
 		Short: "Update a network configuration",
+		Example: `  # Rename a network
+  unifi networks update --id abc123 --name "Guest WiFi"
+
+  # Change VLAN ID
+  unifi networks update --id abc123 --vlan 200 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -219,6 +237,11 @@ func newNetworksDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
 		Short: "Delete a network",
+		Example: `  # Delete a network
+  unifi networks delete --id abc123
+
+  # Skip confirmation
+  unifi networks delete --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

@@ -32,6 +32,14 @@ func newEventsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List recent events",
+		Example: `  # List events from the last 24 hours
+  unifi events list
+
+  # List last 10 events from the past week
+  unifi events list --limit 10 --within-hours 168
+
+  # Output as JSON
+  unifi events list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			limit, _ := cmd.Flags().GetInt("limit")
 			withinHours, _ := cmd.Flags().GetInt("within-hours")
@@ -60,6 +68,11 @@ func newEventsAlarmsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "alarms",
 		Short: "List alarms",
+		Example: `  # List active alarms
+  unifi events alarms
+
+  # Output as JSON
+  unifi events alarms --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewEventService(client)
@@ -83,6 +96,11 @@ func newEventsArchiveAlarmCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "archive-alarm",
 		Short: "Archive (dismiss) a specific alarm",
+		Example: `  # Archive a specific alarm
+  unifi events archive-alarm --id abc123
+
+  # Skip confirmation
+  unifi events archive-alarm --id abc123 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -130,6 +148,11 @@ func newEventsArchiveAllAlarmsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "archive-all-alarms",
 		Short: "Archive (dismiss) all active alarms",
+		Example: `  # Archive all active alarms
+  unifi events archive-all-alarms
+
+  # Skip confirmation
+  unifi events archive-all-alarms --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			yes, _ := cmd.Flags().GetBool("yes")
 			dryRun, _ := cmd.Flags().GetBool("dry-run")

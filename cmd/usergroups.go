@@ -32,6 +32,14 @@ func newUserGroupsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all user groups",
+		Example: `  # List all user groups
+  unifi usergroups list
+
+  # Filter by name
+  unifi usergroups list --filter name=Default
+
+  # Output as JSON
+  unifi usergroups list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewUserGroupService(client)
@@ -55,6 +63,11 @@ func newUserGroupsCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a new user group",
+		Example: `  # Create a user group
+  unifi usergroups create --name "IoT Devices"
+
+  # Create with bandwidth limits
+  unifi usergroups create --name "Guests" --max-down 5000 --max-up 1000 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			name, _ := cmd.Flags().GetString("name")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -123,6 +136,11 @@ func newUserGroupsUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update",
 		Short: "Update a user group",
+		Example: `  # Rename a user group
+  unifi usergroups update --id abc123 --name "Power Users"
+
+  # Update bandwidth limits
+  unifi usergroups update --id abc123 --max-down 10000 --max-up 5000 --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			id, _ := cmd.Flags().GetString("id")
 			yes, _ := cmd.Flags().GetBool("yes")

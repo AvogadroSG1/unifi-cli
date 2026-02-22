@@ -33,6 +33,14 @@ func newDevicesListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all adopted devices",
+		Example: `  # List all adopted devices
+  unifi devices list
+
+  # Filter by model
+  unifi devices list --filter model=U7
+
+  # Output as JSON
+  unifi devices list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewDeviceService(client)
@@ -56,6 +64,11 @@ func newDevicesRebootCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "reboot",
 		Short: "Reboot a device by MAC address",
+		Example: `  # Reboot a device
+  unifi devices reboot --mac aa:bb:cc:dd:ee:ff
+
+  # Skip confirmation
+  unifi devices reboot --mac aa:bb:cc:dd:ee:ff --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -111,6 +124,11 @@ func newDevicesRenameCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rename",
 		Short: "Rename a device",
+		Example: `  # Rename a device
+  unifi devices rename --mac aa:bb:cc:dd:ee:ff --name "Living Room AP"
+
+  # Preview without applying
+  unifi devices rename --mac aa:bb:cc:dd:ee:ff --name "Office AP" --dry-run`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			name, _ := cmd.Flags().GetString("name")
@@ -174,6 +192,11 @@ func newDevicesAdoptCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "adopt",
 		Short: "Adopt a device by MAC address",
+		Example: `  # Adopt a new device
+  unifi devices adopt --mac aa:bb:cc:dd:ee:ff
+
+  # Skip confirmation
+  unifi devices adopt --mac aa:bb:cc:dd:ee:ff --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
@@ -221,6 +244,11 @@ func newDevicesUpgradeCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "upgrade",
 		Short: "Trigger firmware upgrade for a device",
+		Example: `  # Upgrade device firmware
+  unifi devices upgrade --mac aa:bb:cc:dd:ee:ff
+
+  # Skip confirmation
+  unifi devices upgrade --mac aa:bb:cc:dd:ee:ff --yes`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mac, _ := cmd.Flags().GetString("mac")
 			yes, _ := cmd.Flags().GetBool("yes")
