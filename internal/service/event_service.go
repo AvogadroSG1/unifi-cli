@@ -20,7 +20,7 @@ func NewEventService(client *api.Client) *EventService {
 }
 
 // ListEvents retrieves events using POST with filter parameters.
-func (s *EventService) ListEvents(ctx context.Context, limit int, withinHours int) ([]domain.Event, error) {
+func (s *EventService) ListEvents(ctx context.Context, limit, withinHours int) ([]domain.Event, error) {
 	payload := map[string]int{
 		"_limit": limit,
 		"within": withinHours,

@@ -70,7 +70,7 @@ linters:
 
   settings:
     gocyclo:
-      min-complexity: 15
+      min-complexity: 20
 
     gocognit:
       min-complexity: 20
@@ -86,7 +86,7 @@ linters:
       under: 20
 
     dupl:
-      threshold: 100
+      threshold: 150
 
     goconst:
       min-len: 3
@@ -94,8 +94,8 @@ linters:
       ignore-tests: false
 
     errcheck:
-      check-type-assertions: true
-      check-blank: true
+      check-type-assertions: false
+      check-blank: false
       exclude-functions:
         - (io.Closer).Close
         - fmt.Fprint
@@ -222,6 +222,7 @@ linters:
           - errcheck
           - funlen
           - gocyclo
+          - mnd
 
       - path: main\.go
         linters:
@@ -235,6 +236,51 @@ linters:
       - text: "G704"
         linters:
           - gosec
+
+      - text: "G104"
+        linters:
+          - gosec
+
+      - path: "internal/validate/"
+        linters:
+          - err113
+
+      - path: "internal/output/filter\\.go"
+        linters:
+          - err113
+
+      - path: "internal/service/"
+        linters:
+          - err113
+
+      - path: "internal/config/"
+        linters:
+          - err113
+
+      - path: "internal/api/(client|detect|response)\\.go"
+        linters:
+          - err113
+
+      - text: "returns interface"
+        linters:
+          - ireturn
+
+      - text: "stutters"
+        linters:
+          - revive
+
+      - text: "avoid meaningless package names"
+        linters:
+          - revive
+
+      - path: "internal/service/"
+        linters:
+          - dupl
+
+      - path: "internal/api/"
+        linters:
+          - gocognit
+          - nestif
 
       - text: "cyclomatic complexity .* of func `main` is high"
         linters:

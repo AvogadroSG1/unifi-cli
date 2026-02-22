@@ -117,7 +117,8 @@ func TestClientService_LookupByIP(t *testing.T) {
 
 	_, err = svc.LookupByIP(ctx, "10.0.0.1")
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "no client found with IP 10.0.0.1")
+	require.ErrorIs(t, err, ErrClientNotFoundByIP)
+	assert.Contains(t, err.Error(), "10.0.0.1")
 }
 
 func TestClientService_Block(t *testing.T) {
@@ -196,9 +197,9 @@ func TestClientService_AuthorizeGuest(t *testing.T) {
 		_ = json.NewDecoder(r.Body).Decode(&payload)
 		assert.Equal(t, "authorize-guest", payload["cmd"])
 		assert.Equal(t, "aa:bb:cc:dd:ee:ff", payload["mac"])
-		assert.Equal(t, float64(60), payload["minutes"])
-		assert.Equal(t, float64(1024), payload["up"])
-		assert.Equal(t, float64(2048), payload["down"])
+		assert.InDelta(t, float64(60), payload["minutes"], 0.01)
+		assert.InDelta(t, float64(1024), payload["up"], 0.01)
+		assert.InDelta(t, float64(2048), payload["down"], 0.01)
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"meta": map[string]string{"rc": "ok"},

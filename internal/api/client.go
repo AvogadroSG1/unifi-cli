@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/cookiejar"
+	"strconv"
 	"time"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
@@ -19,9 +21,8 @@ const (
 	defaultTimeout    = 30 * time.Second
 	maxRetries        = 2
 	retryBaseDelay    = time.Second
-	csrfHeaderName    = "X-Csrf-Token"
-	contentTypeJSON   = "application/json"
-	httpStatusTooMany = 429
+	csrfHeaderName  = "X-Csrf-Token"
+	contentTypeJSON = "application/json"
 )
 
 // Client is the UniFi API client that handles authentication, request routing,
@@ -61,7 +62,7 @@ func NewClient(cfg *config.Config) (*Client, error) {
 		Timeout:   timeout,
 	}
 
-	baseURL := fmt.Sprintf("https://%s:%d", cfg.Host, cfg.Port)
+	baseURL := "https://" + net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port))
 
 	return &Client{
 		httpClient: httpClient,
@@ -129,7 +130,7 @@ func (c *Client) ConnectWithSite(ctx context.Context, controllerType ControllerT
 // Close logs out and cleans up resources.
 func (c *Client) Close(ctx context.Context) {
 	if c.paths != nil {
-		_ = logout(ctx, c.httpClient, c.baseURL, c.paths.LogoutPath(), c.csrfToken)
+		_ = logout(ctx, c.httpClient, c.baseURL, c.paths.LogoutPath(), c.csrfToken) //nolint:errcheck // Best-effort logout on close.
 	}
 }
 
@@ -226,7 +227,11 @@ func (c *Client) doRequest(ctx context.Context, method, path string, payload any
 
 			// Rebuild body reader for retry.
 			if payload != nil {
-				jsonBytes, _ := json.Marshal(payload)
+				jsonBytes, marshalErr := json.Marshal(payload)
+				if marshalErr != nil {
+					return nil, fmt.Errorf("marshaling request body: %w", marshalErr)
+				}
+
 				bodyReader = bytes.NewReader(jsonBytes)
 			}
 
@@ -242,7 +247,11 @@ func (c *Client) doRequest(ctx context.Context, method, path string, payload any
 			case <-time.After(delay):
 				// Rebuild body reader for retry.
 				if payload != nil {
-					jsonBytes, _ := json.Marshal(payload)
+					jsonBytes, marshalErr := json.Marshal(payload)
+					if marshalErr != nil {
+						return nil, fmt.Errorf("marshaling request body: %w", marshalErr)
+					}
+
 					bodyReader = bytes.NewReader(jsonBytes)
 				}
 
@@ -255,7 +264,7 @@ func (c *Client) doRequest(ctx context.Context, method, path string, payload any
 		return nil, err
 	}
 
-	return nil, fmt.Errorf("max retries exceeded for %s %s", method, path)
+	return nil, fmt.Errorf("%s %s: %w", method, path, ErrMaxRetries)
 }
 
 func (c *Client) executeRequest(ctx context.Context, method, url string, body io.Reader, _ any) ([]byte, error) {
@@ -355,7 +364,7 @@ func isTransientError(err error) bool {
 	var apiErr *APIError
 	if ok := errorAs(err, &apiErr); ok {
 		return apiErr.StatusCode >= http.StatusInternalServerError ||
-			apiErr.StatusCode == httpStatusTooMany
+			apiErr.StatusCode == http.StatusTooManyRequests
 	}
 
 	var connErr *ConnectionError

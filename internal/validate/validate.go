@@ -1,6 +1,7 @@
 package validate
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"regexp"
@@ -8,12 +9,22 @@ import (
 	"strings"
 )
 
+// Sentinel errors for input validation.
+var (
+	ErrRequired         = errors.New("is required")
+	ErrInvalidMAC       = errors.New("invalid MAC address (expected aa:bb:cc:dd:ee:ff)")
+	ErrInvalidPort      = errors.New("invalid port: must be a number")
+	ErrPortOutOfRange   = errors.New("invalid port: must be 1-65535")
+	ErrInvalidPortRange = errors.New("invalid port range: start must be less than end")
+	ErrInvalidIP        = errors.New("invalid IP address")
+)
+
 var macRegex = regexp.MustCompile(`^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$`)
 
 // Required checks that a value is non-empty.
 func Required(name, value string) error {
 	if strings.TrimSpace(value) == "" {
-		return fmt.Errorf("%s is required", name)
+		return fmt.Errorf("%s: %w", name, ErrRequired)
 	}
 
 	return nil
@@ -22,7 +33,7 @@ func Required(name, value string) error {
 // MAC validates a MAC address in aa:bb:cc:dd:ee:ff format.
 func MAC(value string) error {
 	if !macRegex.MatchString(value) {
-		return fmt.Errorf("invalid MAC address %q (expected aa:bb:cc:dd:ee:ff)", value)
+		return fmt.Errorf("%q: %w", value, ErrInvalidMAC)
 	}
 
 	return nil
@@ -42,11 +53,11 @@ func CIDR(value string) error {
 func Port(value string) error {
 	n, err := strconv.Atoi(value)
 	if err != nil {
-		return fmt.Errorf("invalid port %q: must be a number", value)
+		return fmt.Errorf("%q: %w", value, ErrInvalidPort)
 	}
 
 	if n < 1 || n > 65535 {
-		return fmt.Errorf("invalid port %d: must be 1-65535", n)
+		return fmt.Errorf("%d: %w", n, ErrPortOutOfRange)
 	}
 
 	return nil
@@ -65,11 +76,11 @@ func PortOrRange(value string) error {
 			return err
 		}
 
-		lo, _ := strconv.Atoi(parts[0])
-		hi, _ := strconv.Atoi(parts[1])
+		lo, _ := strconv.Atoi(parts[0]) //nolint:errcheck // Already validated by Port() above.
+		hi, _ := strconv.Atoi(parts[1]) //nolint:errcheck // Already validated by Port() above.
 
 		if lo >= hi {
-			return fmt.Errorf("invalid port range %q: start must be less than end", value)
+			return fmt.Errorf("%q: %w", value, ErrInvalidPortRange)
 		}
 	}
 
@@ -79,7 +90,7 @@ func PortOrRange(value string) error {
 // IP validates an IP address string.
 func IP(value string) error {
 	if net.ParseIP(value) == nil {
-		return fmt.Errorf("invalid IP address %q", value)
+		return fmt.Errorf("%q: %w", value, ErrInvalidIP)
 	}
 
 	return nil

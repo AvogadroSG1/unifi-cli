@@ -83,7 +83,7 @@ func TestApplyFilters_UnknownKey(t *testing.T) {
 	data := []testDevice{{Name: "AP1"}}
 
 	_, err := ApplyFilters(data, []string{"nonexistent=foo"})
-	assert.Error(t, err)
+	require.Error(t, err)
 	assert.Contains(t, err.Error(), "unknown filter key")
 }
 
@@ -93,7 +93,7 @@ func TestApplyFilters_InvalidFormat(t *testing.T) {
 	data := []testDevice{{Name: "AP1"}}
 
 	_, err := ApplyFilters(data, []string{"bad-filter"})
-	assert.Error(t, err)
+	require.Error(t, err)
 	assert.Contains(t, err.Error(), "expected key=value")
 }
 

@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -130,7 +129,7 @@ func detectPostLogin(ctx context.Context, httpClient *http.Client, baseURL strin
 		return false, nil
 	}
 
-	return false, errors.New("post-login detection: neither proxy nor direct endpoint responded")
+	return false, ErrDetectionFailed
 }
 
 // probeEndpoint checks if an endpoint returns a successful response.

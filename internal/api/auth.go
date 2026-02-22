@@ -47,7 +47,10 @@ func login(ctx context.Context, httpClient *http.Client, baseURL, loginPath, use
 	defer resp.Body.Close()
 
 	// Read response body for error details.
-	respBody, _ := io.ReadAll(resp.Body)
+	respBody, readErr := io.ReadAll(resp.Body)
+	if readErr != nil {
+		return "", fmt.Errorf("reading login response: %w", readErr)
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		msg := string(respBody)

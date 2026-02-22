@@ -60,9 +60,9 @@ func TestHotspotService_CreateVoucher(t *testing.T) {
 		var payload map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&payload)
 		assert.Equal(t, "create-voucher", payload["cmd"])
-		assert.Equal(t, float64(1440), payload["expire"])
-		assert.Equal(t, float64(5), payload["n"])
-		assert.Equal(t, float64(1), payload["quota"])
+		assert.InDelta(t, float64(1440), payload["expire"], 0.01)
+		assert.InDelta(t, float64(5), payload["n"], 0.01)
+		assert.InDelta(t, float64(1), payload["quota"], 0.01)
 		assert.Equal(t, "Team meeting", payload["note"])
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{

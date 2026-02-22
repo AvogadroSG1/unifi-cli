@@ -10,6 +10,14 @@ import (
 	"github.com/spf13/viper"
 )
 
+// Sentinel errors for configuration validation.
+var (
+	ErrHostRequired     = errors.New("host is required (set via --host, UNIFI_HOST, or config file)")
+	ErrUsernameRequired = errors.New("username is required (set via --username, UNIFI_USERNAME, or config file)")
+	ErrPasswordRequired = errors.New("password is required (set via --password, UNIFI_PASSWORD, or config file)")
+	ErrProfileNotFound  = errors.New("profile not found in config file")
+)
+
 const (
 	// DefaultPort is the default UniFi controller HTTPS port.
 	DefaultPort = 443
@@ -86,15 +94,15 @@ func Load(v *viper.Viper) (*Config, error) {
 // Validate checks that required fields are present.
 func (c *Config) Validate() error {
 	if c.Host == "" {
-		return errors.New("host is required (set via --host, UNIFI_HOST, or config file)")
+		return ErrHostRequired
 	}
 
 	if c.Username == "" {
-		return errors.New("username is required (set via --username, UNIFI_USERNAME, or config file)")
+		return ErrUsernameRequired
 	}
 
 	if c.Password == "" {
-		return errors.New("password is required (set via --password, UNIFI_PASSWORD, or config file)")
+		return ErrPasswordRequired
 	}
 
 	return nil
@@ -136,7 +144,7 @@ func bindEnvVars(v *viper.Viper) {
 		"verify_ssl", "controller_type", "output", "verbose", "timeout", "profile",
 	}
 	for _, key := range envBindings {
-		_ = v.BindEnv(key)
+		_ = v.BindEnv(key) //nolint:errcheck // BindEnv only errors on empty key, which cannot happen here.
 	}
 }
 
@@ -186,7 +194,7 @@ func isExplicitlySet(_ *viper.Viper, key string) bool {
 }
 
 // ListProfiles reads the config file and returns all profiles and the default profile name.
-func ListProfiles() (map[string]Profile, string, error) {
+func ListProfiles() (profiles map[string]Profile, defaultProfile string, err error) {
 	v := viper.New()
 	v.SetConfigName(configFileName)
 	v.SetConfigType(configFileType)
@@ -218,7 +226,7 @@ func SetDefaultProfile(name string) error {
 	// Validate that the profile exists.
 	profiles := v.GetStringMap("profiles")
 	if _, ok := profiles[name]; !ok {
-		return fmt.Errorf("profile %q not found in config file", name)
+		return fmt.Errorf("profile %q: %w", name, ErrProfileNotFound)
 	}
 
 	v.Set("default-profile", name)

@@ -11,6 +11,12 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/domain"
 )
 
+// Sentinel errors for system service.
+var (
+	ErrNoSystemInfo   = errors.New("no system info returned")
+	ErrNoSNMPSettings = errors.New("no SNMP settings returned")
+)
+
 const (
 	secondsPerMinute = 60
 	secondsPerHour   = 3600
@@ -40,7 +46,7 @@ func (s *SystemService) GetSystemInfo(ctx context.Context) (*domain.SystemInfo, 
 	}
 
 	if len(infos) == 0 {
-		return nil, errors.New("no system info returned")
+		return nil, ErrNoSystemInfo
 	}
 
 	info := &infos[0]
@@ -98,7 +104,7 @@ func (s *SystemService) GetSNMPSettings(ctx context.Context) (*domain.SNMPSettin
 	}
 
 	if len(settings) == 0 {
-		return nil, errors.New("no SNMP settings returned")
+		return nil, ErrNoSNMPSettings
 	}
 
 	return &settings[0], nil

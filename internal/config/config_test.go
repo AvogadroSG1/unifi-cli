@@ -96,7 +96,7 @@ func TestValidate_MissingHost(t *testing.T) {
 	cfg := &Config{Username: "admin", Password: "pass"}
 
 	err := cfg.Validate()
-	assert.Error(t, err)
+	require.Error(t, err)
 	assert.Contains(t, err.Error(), "host is required")
 }
 
@@ -106,7 +106,7 @@ func TestValidate_MissingUsername(t *testing.T) {
 	cfg := &Config{Host: "192.168.1.1", Password: "pass"}
 
 	err := cfg.Validate()
-	assert.Error(t, err)
+	require.Error(t, err)
 	assert.Contains(t, err.Error(), "username is required")
 }
 
@@ -116,7 +116,7 @@ func TestValidate_MissingPassword(t *testing.T) {
 	cfg := &Config{Host: "192.168.1.1", Username: "admin"}
 
 	err := cfg.Validate()
-	assert.Error(t, err)
+	require.Error(t, err)
 	assert.Contains(t, err.Error(), "password is required")
 }
 

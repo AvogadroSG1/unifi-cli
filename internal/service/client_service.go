@@ -13,6 +13,9 @@ import (
 // ErrClientNotFound is returned when a client cannot be found by MAC.
 var ErrClientNotFound = errors.New("client not found")
 
+// ErrClientNotFoundByIP is returned when a client cannot be found by IP.
+var ErrClientNotFoundByIP = errors.New("no client found with IP")
+
 // ClientService provides operations for network clients.
 type ClientService struct {
 	client *api.Client
@@ -84,7 +87,7 @@ func (s *ClientService) LookupByIP(ctx context.Context, ip string) (*domain.Clie
 		}
 	}
 
-	return nil, fmt.Errorf("no client found with IP %s", ip)
+	return nil, fmt.Errorf("%s: %w", ip, ErrClientNotFoundByIP)
 }
 
 // LookupByMAC finds a client by MAC address from the known clients list.

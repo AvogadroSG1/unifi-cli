@@ -1,9 +1,16 @@
 package output
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
+)
+
+// Sentinel errors for filter parsing.
+var (
+	ErrInvalidFilter    = errors.New("invalid filter: expected key=value")
+	ErrUnknownFilterKey = errors.New("unknown filter key")
 )
 
 // ApplyFilters filters a slice of structs by key=value pairs.
@@ -67,7 +74,7 @@ func parseFilters(filters []string, elemType reflect.Type) ([]parsedFilter, erro
 	for _, f := range filters {
 		eqIdx := strings.Index(f, "=")
 		if eqIdx < 1 {
-			return nil, fmt.Errorf("invalid filter %q: expected key=value", f)
+			return nil, fmt.Errorf("%q: %w", f, ErrInvalidFilter)
 		}
 
 		key := strings.ToLower(f[:eqIdx])
@@ -75,7 +82,7 @@ func parseFilters(filters []string, elemType reflect.Type) ([]parsedFilter, erro
 
 		idx, ok := findFieldIndex(elemType, key)
 		if !ok {
-			return nil, fmt.Errorf("unknown filter key %q", f[:eqIdx])
+			return nil, fmt.Errorf("%q: %w", key, ErrUnknownFilterKey)
 		}
 
 		parsed = append(parsed, parsedFilter{fieldIndex: idx, value: value})

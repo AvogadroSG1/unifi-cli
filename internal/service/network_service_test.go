@@ -171,7 +171,7 @@ func TestNetworkService_UpdateNetwork(t *testing.T) {
 		var payload map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&payload)
 		assert.Equal(t, "Main LAN", payload["name"])
-		assert.Equal(t, float64(10), payload["vlan"])
+		assert.InDelta(t, float64(10), payload["vlan"], 0.01)
 		assert.Equal(t, "corporate", payload["purpose"]) // preserved from existing
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{

@@ -3,16 +3,20 @@ package api
 import (
 	"errors"
 	"fmt"
+	"net/http"
 )
 
 // Sentinel errors for error type checking.
 var (
-	ErrAuth       = errors.New("authentication failed")
-	ErrForbidden  = errors.New("forbidden")
-	ErrNotFound   = errors.New("resource not found")
-	ErrConflict   = errors.New("resource conflict")
-	ErrConnection = errors.New("connection failed")
-	ErrTimeout    = errors.New("request timed out")
+	ErrAuth            = errors.New("authentication failed")
+	ErrForbidden       = errors.New("forbidden")
+	ErrNotFound        = errors.New("resource not found")
+	ErrConflict        = errors.New("resource conflict")
+	ErrConnection      = errors.New("connection failed")
+	ErrTimeout         = errors.New("request timed out")
+	ErrMaxRetries      = errors.New("max retries exceeded")
+	ErrDetectionFailed = errors.New("post-login detection: neither proxy nor direct endpoint responded")
+	ErrInvalidV2JSON   = errors.New("invalid JSON in V2 response")
 )
 
 // AuthError represents an authentication failure.
@@ -46,13 +50,13 @@ func (e *APIError) Error() string {
 
 func (e *APIError) Unwrap() error {
 	switch e.StatusCode {
-	case 401:
+	case http.StatusUnauthorized:
 		return ErrAuth
-	case 403:
+	case http.StatusForbidden:
 		return ErrForbidden
-	case 404:
+	case http.StatusNotFound:
 		return ErrNotFound
-	case 409:
+	case http.StatusConflict:
 		return ErrConflict
 	default:
 		return nil

@@ -68,11 +68,7 @@ func (f *TableFormatter) Format(w io.Writer, data any) error {
 }
 
 // extractTableFields returns headers and field indices for visible table columns.
-func extractTableFields(t reflect.Type) ([]string, []int) {
-	var headers []string
-
-	var indices []int
-
+func extractTableFields(t reflect.Type) (headers []string, indices []int) {
 	for i := range t.NumField() {
 		field := t.Field(i)
 

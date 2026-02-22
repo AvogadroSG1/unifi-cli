@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestAuthError_Unwrap(t *testing.T) {
@@ -12,7 +13,7 @@ func TestAuthError_Unwrap(t *testing.T) {
 
 	err := &AuthError{Message: "bad credentials"}
 
-	assert.ErrorIs(t, err, ErrAuth)
+	require.ErrorIs(t, err, ErrAuth)
 	assert.Contains(t, err.Error(), "bad credentials")
 }
 
@@ -56,7 +57,7 @@ func TestConnectionError_Unwrap(t *testing.T) {
 
 	err := &ConnectionError{Host: "192.168.1.1", Cause: errors.New("refused")}
 
-	assert.ErrorIs(t, err, ErrConnection)
+	require.ErrorIs(t, err, ErrConnection)
 	assert.Contains(t, err.Error(), "192.168.1.1")
 	assert.Contains(t, err.Error(), "refused")
 }
