@@ -1,0 +1,36 @@
+version: 2
+
+project_name: unifi-cli
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+    goarch:
+      - arm64
+      - amd64
+    ldflags:
+      - -s -w
+      - -X github.com/AvogadroSG1/unifi-cli/cmd.version={{.Version}}
+      - -X github.com/AvogadroSG1/unifi-cli/cmd.commit={{.Commit}}
+      - -X github.com/AvogadroSG1/unifi-cli/cmd.buildDate={{.Date}}
+
+archives:
+  - formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-snapshot"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^chore:"
+      - "^test:"
