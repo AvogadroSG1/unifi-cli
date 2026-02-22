@@ -27,6 +27,25 @@ checksum:
 snapshot:
   version_template: "{{ incpatch .Version }}-snapshot"
 
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    artifacts: checksum
+    output: true
+    args:
+      - "sign-blob"
+      - "--bundle=${signature}"
+      - "--yes"
+      - "${artifact}"
+
+sboms:
+  - artifacts: archive
+
+release:
+  github:
+    owner: AvogadroSG1
+    name: unifi-cli
+
 changelog:
   sort: asc
   filters:
