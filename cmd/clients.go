@@ -37,10 +37,10 @@ func newClientsCmd() *cobra.Command {
 }
 
 func newClientsListCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List currently connected clients",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewClientService(client)
 
@@ -49,17 +49,21 @@ func newClientsListCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, clients)
+				return formatOutput(cmd, cfg, clients)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newClientsAllCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "all",
 		Short: "List all known clients (including offline)",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewClientService(client)
 
@@ -68,17 +72,21 @@ func newClientsAllCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, clients)
+				return formatOutput(cmd, cfg, clients)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newClientsBlockedCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "blocked",
 		Short: "List blocked clients",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewClientService(client)
 
@@ -87,10 +95,14 @@ func newClientsBlockedCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, clients)
+				return formatOutput(cmd, cfg, clients)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newClientsLookupCmd() *cobra.Command {

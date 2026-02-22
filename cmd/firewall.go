@@ -10,7 +10,6 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
 	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
-	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
 	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
@@ -32,10 +31,10 @@ func newFirewallCmd() *cobra.Command {
 }
 
 func newFirewallPoliciesCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "policies",
 		Short: "List firewall policies",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewFirewallService(client)
 
@@ -44,17 +43,21 @@ func newFirewallPoliciesCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, policies)
+				return formatOutput(cmd, cfg, policies)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newFirewallZonesCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "zones",
 		Short: "List firewall zones",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewFirewallService(client)
 
@@ -63,17 +66,21 @@ func newFirewallZonesCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, zones)
+				return formatOutput(cmd, cfg, zones)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newFirewallIPGroupsCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "ip-groups",
 		Short: "List IP groups",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewFirewallService(client)
 
@@ -82,10 +89,14 @@ func newFirewallIPGroupsCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, groups)
+				return formatOutput(cmd, cfg, groups)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newFirewallToggleCmd() *cobra.Command {

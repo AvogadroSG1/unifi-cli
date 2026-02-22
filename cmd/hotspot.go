@@ -10,7 +10,6 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
 	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
-	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
 	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
@@ -29,10 +28,10 @@ func newHotspotCmd() *cobra.Command {
 }
 
 func newHotspotVouchersCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "vouchers",
 		Short: "List hotspot vouchers",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewHotspotService(client)
 
@@ -41,10 +40,14 @@ func newHotspotVouchersCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, vouchers)
+				return formatOutput(cmd, cfg, vouchers)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newHotspotCreateVoucherCmd() *cobra.Command {

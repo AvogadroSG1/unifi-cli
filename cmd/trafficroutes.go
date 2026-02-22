@@ -10,7 +10,6 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
 	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
-	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
 	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
@@ -29,10 +28,10 @@ func newTrafficRoutesCmd() *cobra.Command {
 }
 
 func newTrafficRoutesListCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all traffic routes",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewTrafficRouteService(client)
 
@@ -41,10 +40,14 @@ func newTrafficRoutesListCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, routes)
+				return formatOutput(cmd, cfg, routes)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newTrafficRoutesToggleCmd() *cobra.Command {

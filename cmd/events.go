@@ -10,7 +10,6 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
 	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
-	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
 	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
@@ -45,22 +44,23 @@ func newEventsListCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, events)
+				return formatOutput(cmd, cfg, events)
 			})
 		},
 	}
 
 	cmd.Flags().Int("limit", 100, "Maximum number of events to return")
 	cmd.Flags().Int("within-hours", 24, "Only show events within this many hours")
+	addFilterFlag(cmd)
 
 	return cmd
 }
 
 func newEventsAlarmsCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "alarms",
 		Short: "List alarms",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewEventService(client)
 
@@ -69,10 +69,14 @@ func newEventsAlarmsCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, alarms)
+				return formatOutput(cmd, cfg, alarms)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newEventsArchiveAlarmCmd() *cobra.Command {

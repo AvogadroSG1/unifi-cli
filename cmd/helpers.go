@@ -3,9 +3,13 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"os"
+
+	"github.com/spf13/cobra"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
+	"github.com/AvogadroSG1/unifi-cli/internal/output"
 )
 
 // runWithClient is a helper that loads config, creates an API client,
@@ -34,4 +38,21 @@ func runWithClient(fn func(ctx context.Context, client *api.Client, cfg *config.
 	}
 
 	return fn(ctx, client, cfg)
+}
+
+// addFilterFlag registers the --filter flag on a command.
+func addFilterFlag(cmd *cobra.Command) {
+	cmd.Flags().StringSlice("filter", nil, "Filter results by key=value (case-insensitive substring match, repeatable)")
+}
+
+// formatOutput applies filters from --filter flag, then formats data to stdout.
+func formatOutput(cmd *cobra.Command, cfg *config.Config, data any) error {
+	filters, _ := cmd.Flags().GetStringSlice("filter")
+
+	filtered, err := output.ApplyFilters(data, filters)
+	if err != nil {
+		return err
+	}
+
+	return output.NewFormatter(cfg.Output).Format(os.Stdout, filtered)
 }

@@ -10,7 +10,6 @@ import (
 	"github.com/AvogadroSG1/unifi-cli/internal/api"
 	"github.com/AvogadroSG1/unifi-cli/internal/config"
 	"github.com/AvogadroSG1/unifi-cli/internal/confirm"
-	"github.com/AvogadroSG1/unifi-cli/internal/output"
 	"github.com/AvogadroSG1/unifi-cli/internal/service"
 	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
@@ -31,10 +30,10 @@ func newPortForwardsCmd() *cobra.Command {
 }
 
 func newPortForwardsListCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List all port forwarding rules",
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewPortForwardService(client)
 
@@ -43,10 +42,14 @@ func newPortForwardsListCmd() *cobra.Command {
 					return err
 				}
 
-				return output.NewFormatter(cfg.Output).Format(os.Stdout, rules)
+				return formatOutput(cmd, cfg, rules)
 			})
 		},
 	}
+
+	addFilterFlag(cmd)
+
+	return cmd
 }
 
 func newPortForwardsToggleCmd() *cobra.Command {
