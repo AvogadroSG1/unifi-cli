@@ -3,8 +3,9 @@ title: UniFi CLI — TODO
 aliases: [UniFi CLI — TODO]
 linter-yaml-title-alias: UniFi CLI — TODO
 date created: Saturday, February 21st 2026, 4:12:43 pm
-date modified: Saturday, February 21st 2026, 4:22:07 pm
+date modified: Saturday, February 21st 2026, 7:02:11 pm
 ---
+
 # UniFi CLI — TODO
 
 Implementation tracker for the Go CLI tool.
@@ -76,14 +77,14 @@ See [PHASE4.md](PHASE4.md) for details.
 - [x] ~44 mutation commands with confirmation UX
 - [x] All service tests passing with race detector
 
-## Phase 5: Polish & Advanced Features [NOT STARTED]
+## Phase 5: Polish & Advanced Features [COMPLETE]
 
 See [PHASE5.md](PHASE5.md) for details.
 
-- [ ] `--filter key=value` on list commands
-- [ ] Profile management commands
-- [ ] Shell completions (bash, zsh, fish)
-- [ ] Man page generation
+- [x] `--filter key=value` on 18 list commands (case-insensitive substring matching)
+- [x] Profile management commands (`config list-profiles`, `current`, `use-profile`)
+- [x] Shell completions (bash, zsh, fish) via Cobra built-in generators
+- [x] Man page generation via `docs man --dir`
 
 ## Cleanup [NOT STARTED]
 
