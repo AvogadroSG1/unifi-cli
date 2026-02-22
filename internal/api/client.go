@@ -18,9 +18,9 @@ import (
 )
 
 const (
-	defaultTimeout    = 30 * time.Second
-	maxRetries        = 2
-	retryBaseDelay    = time.Second
+	defaultTimeout  = 30 * time.Second
+	maxRetries      = 2
+	retryBaseDelay  = time.Second
 	csrfHeaderName  = "X-Csrf-Token"
 	contentTypeJSON = "application/json"
 )

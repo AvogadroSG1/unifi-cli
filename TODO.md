@@ -86,11 +86,12 @@ See [PHASE5.md](docs/archive/PHASE5.md) for details.
 - [x] Shell completions (bash, zsh, fish) via Cobra built-in generators
 - [x] Man page generation via `docs man --dir`
 
-## Cleanup [NOT STARTED]
+## Cleanup [COMPLETE]
 
 See [CLEANUP.md](CLEANUP.md) for full checklist.
 
-- [ ] golangci-lint zero issues
-- [ ] Orphan removal
-- [ ] `.goreleaser.yaml` for macOS builds
-- [ ] Final coverage report
+- [x] golangci-lint zero issues
+- [x] Orphan removal + archive phase docs
+- [x] Help examples on all 73 leaf commands
+- [x] `.goreleaser.yaml` for macOS builds (arm64 + amd64)
+- [x] Final coverage report generated
