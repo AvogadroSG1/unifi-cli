@@ -183,10 +183,10 @@ unifi clients list --profile office
 | Domain | Description | Example |
 |--------|-------------|---------|
 | `system` | Controller info, health, SNMP settings | `unifi system info` |
-| `clients` | Connected/blocked clients, block/unblock, rename | `unifi clients list` |
-| `devices` | Adopted devices, adopt, reboot, upgrade | `unifi devices list` |
+| `clients` | Connected/blocked clients with RF quality, block/unblock, rename | `unifi clients list` |
+| `devices` | Adopted devices, radio config, neighbour scan, adopt, reboot, upgrade | `unifi devices radios` |
 | `networks` | LAN/VLAN network configurations | `unifi networks list` |
-| `wlans` | Wireless networks, toggle on/off | `unifi wlans list` |
+| `wlans` | Wireless networks, full config, rate/multicast settings, toggle on/off | `unifi wlans get --name MySSID` |
 | `firewall` | Policies, zones, IP groups | `unifi firewall policies` |
 | `port-forwards` | Port forwarding rules | `unifi port-forwards list` |
 | `traffic-routes` | Traffic route rules | `unifi traffic-routes list` |
@@ -226,10 +226,15 @@ Use `unifi <domain> --help` to see all subcommands for a domain.
 
 ```
 $ unifi clients list
-MAC                IP             HOSTNAME        NETWORK
-aa:bb:cc:dd:ee:ff  192.168.1.10   Peters-Mac      LAN
-11:22:33:44:55:66  192.168.1.20   Living-Room-TV  IoT
+NAME            MAC                IP             AP                 BAND  CHANNEL  PROTO  SIGNAL  SNR  RETRY%  TX_RATE  BLOCKED
+Bulb - Porch    2c:aa:8e:27:ef:09  192.168.1.113  f4:e2:c6:64:f2:58  2.4g  11       ng     -64     32   97.1    65000    false
+Peters-Mac      aa:bb:cc:dd:ee:ff  192.168.1.10   e4:38:83:45:8e:1d  5g    48       ax     -47     49   0.7     866000   false
+Living-Room-TV  11:22:33:44:55:66  192.168.1.20   -                  wired -        -      -       -    -       -        false
 ```
+
+Rows are sorted worst TX retry rate first. `SNR` and `RETRY%` are derived -- the controller
+reports signal and noise separately and retry counters rather than a percentage. A dash means
+the value does not apply, such as any RF figure on a wired client.
 
 **JSON:**
 
@@ -266,6 +271,44 @@ unifi clients list --filter network=iot
 # Find clients matching a hostname pattern on a specific network
 unifi clients list --filter hostname=tv --filter network=iot
 ```
+
+## Wireless Troubleshooting
+
+Diagnosing 2.4 GHz congestion and applying a channel plan:
+
+```bash
+# Per-radio channel, width, client count and airtime.
+# OTHER% is the airtime lost to other transmitters -- a high value there means a
+# congested channel rather than a busy access point.
+unifi devices radios
+
+# How crowded each 2.4 GHz channel is, counting neighbouring APs deduplicated by
+# BSSID. Channels 1/6/11 always appear, so a genuinely clean channel is visible
+# rather than merely absent.
+unifi devices neighbors --band 2g --summary
+
+# Clients ranked by TX retry rate.
+unifi clients list --filter band=2.4g
+
+# Move an access point's 2.4 GHz radio to a clean channel.
+# The radio restarts, so its clients briefly disconnect.
+unifi devices set-channel --mac e4:38:83:45:8e:1d --band 2g --channel 1 --dry-run
+unifi devices set-channel --mac e4:38:83:45:8e:1d --band 2g --channel 1
+
+# Inspect and adjust wireless settings. Raising the 2.4 GHz minimum data rate
+# cuts the airtime spent on management and multicast frames; multicast
+# enhancement converts multicast to unicast, which mDNS/HomeKit discovery
+# depends on when a channel is busy.
+unifi wlans get --name MySSID
+unifi wlans set --name MySSID --min-rate-2g 6000
+unifi wlans set --name MySSID --multicast-enhance=true
+```
+
+Mutations are verified: after each write the object is re-read and the command fails if the
+controller did not persist the change. Setting a minimum data rate also sets the rate mode to
+manual and enables the band's rate flag, because the controller discards a bare rate value.
+
+Passphrases are masked in every output format.
 
 ## Shell Completions
 
