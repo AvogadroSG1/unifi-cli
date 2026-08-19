@@ -40,12 +40,23 @@ func newClientsCmd() *cobra.Command {
 func newClientsListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List currently connected clients",
-		Example: `  # List connected clients
+		Short: "List currently connected clients with RF quality",
+		Long: `List currently connected clients, worst TX retry rate first.
+
+Retry% and SNR are derived: the controller reports retry counters and signal
+and noise separately, but no percentage or SNR for clients. Columns show a dash
+where a value does not apply, such as any RF figure on a wired client.
+
+JSON and YAML output additionally carry the raw counters and the untruncated
+numeric fields.`,
+		Example: `  # Connected clients, worst retry rate first
   unifi clients list
 
   # Filter by name
   unifi clients list --filter name=Peters
+
+  # Only 2.4 GHz clients
+  unifi clients list --filter band=2.4g
 
   # Output as JSON
   unifi clients list --output json`,
@@ -58,7 +69,7 @@ func newClientsListCmd() *cobra.Command {
 					return err
 				}
 
-				return formatOutput(cmd, cfg, clients)
+				return formatOutput(cmd, cfg, service.ToClientListRows(clients))
 			})
 		},
 	}
