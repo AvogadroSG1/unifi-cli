@@ -10,8 +10,27 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// clearUnifiEnv isolates a test from the ambient environment.
+//
+// applyProfile consults os.LookupEnv directly (via isExplicitlySet) to decide
+// whether a value was set by flag or env, so a developer with UNIFI_* exported
+// in their shell -- which is the normal way to use this CLI -- would otherwise
+// see profile values silently suppressed and the test fail.
+func clearUnifiEnv(t *testing.T) {
+	t.Helper()
+
+	for _, key := range []string{
+		"UNIFI_HOST", "UNIFI_USERNAME", "UNIFI_PASSWORD", "UNIFI_PORT", "UNIFI_SITE",
+		"UNIFI_VERIFY_SSL", "UNIFI_CONTROLLER_TYPE", "UNIFI_OUTPUT", "UNIFI_VERBOSE",
+		"UNIFI_TIMEOUT", "UNIFI_PROFILE",
+	} {
+		t.Setenv(key, "")
+		require.NoError(t, os.Unsetenv(key))
+	}
+}
+
 func TestLoad_Defaults(t *testing.T) {
-	t.Parallel()
+	clearUnifiEnv(t)
 
 	v := viper.New()
 
@@ -55,7 +74,7 @@ func TestLoad_FlagsOverrideEnv(t *testing.T) {
 }
 
 func TestLoad_ConfigFile(t *testing.T) {
-	t.Parallel()
+	clearUnifiEnv(t)
 
 	dir := t.TempDir()
 
