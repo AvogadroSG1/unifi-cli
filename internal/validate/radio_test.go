@@ -69,3 +69,46 @@ func TestChannel_UnknownRadio(t *testing.T) {
 
 	require.ErrorIs(t, Channel("6e", 37), ErrInvalidBand)
 }
+
+func TestTxPowerMode(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		in   string
+		want string
+		ok   bool
+	}{
+		{TxPowerLow, TxPowerLow, true},
+		{TxPowerMedium, TxPowerMedium, true},
+		{TxPowerHigh, TxPowerHigh, true},
+		{TxPowerAuto, TxPowerAuto, true},
+		{TxPowerCustom, TxPowerCustom, true},
+		{"  MEDIUM  ", TxPowerMedium, true},
+		{"maximum", "", false},
+		{"", "", false},
+	} {
+		got, err := TxPowerMode(tc.in)
+		if tc.ok {
+			require.NoError(t, err, tc.in)
+			assert.Equal(t, tc.want, got)
+
+			continue
+		}
+
+		require.ErrorIs(t, err, ErrInvalidTxPowerMode, tc.in)
+	}
+}
+
+func TestTxPowerDBm(t *testing.T) {
+	t.Parallel()
+
+	require.NoError(t, TxPowerDBm(17, 6, 26))
+	require.NoError(t, TxPowerDBm(6, 6, 26))
+	require.NoError(t, TxPowerDBm(26, 6, 26))
+
+	// A device that advertises no range cannot be checked against one.
+	require.NoError(t, TxPowerDBm(99, 0, 0))
+
+	require.ErrorIs(t, TxPowerDBm(5, 6, 26), ErrTxPowerOutOfRange)
+	require.ErrorIs(t, TxPowerDBm(27, 6, 26), ErrTxPowerOutOfRange)
+}

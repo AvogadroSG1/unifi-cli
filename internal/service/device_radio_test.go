@@ -203,6 +203,86 @@ func TestDeviceService_SetChannel_DetectsSilentlyDiscardedWrite(t *testing.T) {
 	assert.Contains(t, err.Error(), "channel")
 }
 
+func TestDeviceService_SetTxPower_SendsModeAndPreservesSiblings(t *testing.T) {
+	t.Parallel()
+
+	var captured map[string]any
+
+	client, ctx := setupTestClient(t, radioMux(t, true, &captured))
+
+	require.NoError(t, NewDeviceService(client).SetTxPower(ctx, marauderMAC, "ng", "medium", 0))
+
+	table, ok := captured["radio_table"].([]any)
+	require.True(t, ok, "radio_table must be present in the PUT body")
+	require.Len(t, table, 2)
+
+	byRadio := map[string]map[string]any{}
+
+	for _, entry := range table {
+		e, ok := entry.(map[string]any)
+		require.True(t, ok)
+		byRadio[e["radio"].(string)] = e
+	}
+
+	assert.Equal(t, "medium", byRadio["ng"]["tx_power_mode"])
+	// A named step lets the firmware pick the value, so no explicit tx_power
+	// is sent alongside it.
+	assert.NotContains(t, byRadio["ng"], "tx_power")
+	// The sibling radio must survive untouched.
+	assert.InDelta(t, 48.0, byRadio["na"]["channel"], 0.001)
+	assert.InDelta(t, 26.0, byRadio["na"]["max_txpower"], 0.001)
+}
+
+func TestDeviceService_SetTxPower_CustomSendsExplicitDBm(t *testing.T) {
+	t.Parallel()
+
+	var captured map[string]any
+
+	client, ctx := setupTestClient(t, radioMux(t, true, &captured))
+
+	require.NoError(t, NewDeviceService(client).SetTxPower(ctx, marauderMAC, "ng", "custom", 17))
+
+	table := captured["radio_table"].([]any)
+
+	for _, entry := range table {
+		e := entry.(map[string]any)
+		if e["radio"] == "ng" {
+			assert.Equal(t, "custom", e["tx_power_mode"])
+			assert.InDelta(t, 17.0, e["tx_power"], 0.001)
+		}
+	}
+}
+
+func TestDeviceService_SetTxPower_DetectsSilentlyDiscardedWrite(t *testing.T) {
+	t.Parallel()
+
+	client, ctx := setupTestClient(t, radioMux(t, false, nil))
+
+	err := NewDeviceService(client).SetTxPower(ctx, marauderMAC, "ng", "medium", 0)
+	require.ErrorIs(t, err, ErrRadioWriteNotPersisted)
+	assert.Contains(t, err.Error(), "tx_power_mode")
+}
+
+func TestDeviceService_SetTxPower_UnknownRadio(t *testing.T) {
+	t.Parallel()
+
+	client, ctx := setupTestClient(t, radioMux(t, true, nil))
+
+	err := NewDeviceService(client).SetTxPower(ctx, marauderMAC, "6e", "low", 0)
+	require.ErrorIs(t, err, ErrRadioNotFound)
+}
+
+func TestDeviceService_RadioPowerRange(t *testing.T) {
+	t.Parallel()
+
+	client, ctx := setupTestClient(t, radioMux(t, true, nil))
+
+	minDBm, maxDBm, err := NewDeviceService(client).RadioPowerRange(ctx, marauderMAC, "na")
+	require.NoError(t, err)
+	assert.Equal(t, 26, maxDBm)
+	assert.GreaterOrEqual(t, maxDBm, minDBm)
+}
+
 func TestDeviceService_ListNeighbors_DedupesByBSSID(t *testing.T) {
 	t.Parallel()
 

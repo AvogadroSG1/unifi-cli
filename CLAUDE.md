@@ -48,6 +48,17 @@ Both are load-bearing and were learned the hard way upstream:
 - **Some fields have implicit dependencies.** A bare `minrate_*_data_rate_kbps` write is
   recomputed away unless `minrate_setting_preference` is `manual` and the band's enable
   flag is set. See `ApplyMinRateDependencies`.
+- **`stat/rogueap` only sees channels your APs currently occupy.** An access point reports
+  neighbours on the channel it is tuned to, so a channel no radio sits on returns zero
+  records -- which reads as "clean" and actually means "unmeasured". This produced a real bad
+  channel plan: a 2.4 GHz channel showing 0 neighbours turned out to be the most crowded of
+  the three once an AP moved onto it. `SummariseChannels` takes the occupied-channel set from
+  `OccupiedChannels` and marks each row `Scanned` for exactly this reason. Never read a zero
+  count as clear without checking that flag.
+- **`signal` on `stat/sta` is the uplink the AP hears from the client**, not what the client
+  hears from the AP. Lowering an AP's `tx_power` therefore does not move this number even
+  though it does shrink the cell. Clients also pick their own AP, so a power change alone will
+  not re-home a sticky client -- `clients reconnect` forces the re-selection.
 
 Secrets (`x_passphrase`, `x_iapp_key`) must be round-tripped on the full-object PUT but
 never printed -- use `service.RedactWLAN` on every display path.

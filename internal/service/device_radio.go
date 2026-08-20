@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/AvogadroSG1/unifi-cli/internal/domain"
+	"github.com/AvogadroSG1/unifi-cli/internal/validate"
 )
 
 // Errors returned by the radio and neighbour operations.
@@ -218,6 +219,71 @@ func (s *DeviceService) verifyRadioUpdate(ctx context.Context, mac, radioOrName 
 // SetChannel sets the channel of one radio on a device.
 func (s *DeviceService) SetChannel(ctx context.Context, mac, radioOrName string, channel int) error {
 	return s.UpdateRadio(ctx, mac, radioOrName, map[string]any{"channel": channel})
+}
+
+// SetTxPower sets the transmit power of one radio on a device.
+//
+// mode is one of low/medium/high/auto/custom. The dBm argument is only sent
+// for "custom" -- for the named steps the firmware picks the value, and
+// writing tx_power alongside them is ignored at best and confusing at worst.
+//
+// Reducing transmit power is the first step of RF tuning, ahead of channel
+// planning: an AP transmitting far louder than its clients can answer produces
+// oversized cells and clients that associate from beyond their own usable
+// range, which shows up as TX retries rather than as poor signal.
+func (s *DeviceService) SetTxPower(ctx context.Context, mac, radioOrName, mode string, dbm int) error {
+	updates := map[string]any{"tx_power_mode": mode}
+	if mode == validate.TxPowerCustom {
+		updates["tx_power"] = dbm
+	}
+
+	return s.UpdateRadio(ctx, mac, radioOrName, updates)
+}
+
+// RadioPowerRange reports the dBm range a device advertises for one radio, so
+// a custom value can be checked before it is sent. A zero/zero result means
+// the device did not advertise a range.
+func (s *DeviceService) RadioPowerRange(ctx context.Context, mac, radioOrName string) (minDBm, maxDBm int, err error) {
+	device, err := s.GetRaw(ctx, mac)
+	if err != nil {
+		return 0, 0, err
+	}
+
+	table, err := radioTableOf(device)
+	if err != nil {
+		return 0, 0, fmt.Errorf("device %s: %w", mac, err)
+	}
+
+	for _, entry := range table {
+		if !radioMatches(entry, radioOrName) {
+			continue
+		}
+
+		return intFromAny(entry["min_txpower"]), intFromAny(entry["max_txpower"]), nil
+	}
+
+	return 0, 0, fmt.Errorf("device %s: %w: %s", mac, ErrRadioNotFound, radioOrName)
+}
+
+// intFromAny coerces a JSON number, which decodes as float64, to int. Values
+// that are absent or of an unexpected type yield 0, which callers treat as
+// "not advertised".
+func intFromAny(v any) int {
+	switch n := v.(type) {
+	case float64:
+		return int(n)
+	case int:
+		return n
+	case json.Number:
+		i, err := n.Int64()
+		if err != nil {
+			return 0
+		}
+
+		return int(i)
+	default:
+		return 0
+	}
 }
 
 // radioTableOf extracts the radio_table array from a raw device payload as

@@ -96,3 +96,58 @@ func formatChannels(channels []int) string {
 
 	return strings.Join(parts, ", ")
 }
+
+// TX power modes the controller accepts in radio_table.tx_power_mode.
+//
+// low/medium/high are firmware-defined steps within the radio's regulatory
+// range, so their dBm meaning is model-dependent; auto lets the controller
+// choose; custom takes an explicit dBm value from tx_power.
+const (
+	TxPowerLow    = "low"
+	TxPowerMedium = "medium"
+	TxPowerHigh   = "high"
+	TxPowerAuto   = "auto"
+	TxPowerCustom = "custom"
+)
+
+// ErrInvalidTxPowerMode is returned for a tx_power_mode the controller does
+// not accept.
+var ErrInvalidTxPowerMode = errors.New("invalid transmit power mode: must be low, medium, high, auto or custom")
+
+// ErrTxPowerOutOfRange is returned when a custom dBm value falls outside the
+// radio's own advertised min_txpower/max_txpower.
+var ErrTxPowerOutOfRange = errors.New("transmit power out of range for this radio")
+
+// txPowerModes are the values the controller accepts.
+var txPowerModes = []string{TxPowerLow, TxPowerMedium, TxPowerHigh, TxPowerAuto, TxPowerCustom}
+
+// TxPowerMode normalises and validates a transmit power mode.
+func TxPowerMode(value string) (string, error) {
+	mode := strings.ToLower(strings.TrimSpace(value))
+
+	for _, m := range txPowerModes {
+		if m == mode {
+			return mode, nil
+		}
+	}
+
+	return "", fmt.Errorf("%q: %w", value, ErrInvalidTxPowerMode)
+}
+
+// TxPowerDBm checks a custom dBm value against the range the radio itself
+// advertises. The controller enforces its own regulatory limits, so this is a
+// fast-fail convenience rather than the authority.
+//
+// A zero min/max means the device did not advertise a range, in which case
+// there is nothing to check against and the value is passed through.
+func TxPowerDBm(dbm, minDBm, maxDBm int) error {
+	if minDBm == 0 && maxDBm == 0 {
+		return nil
+	}
+
+	if dbm < minDBm || dbm > maxDBm {
+		return fmt.Errorf("%d dBm: %w (allowed: %d-%d dBm)", dbm, ErrTxPowerOutOfRange, minDBm, maxDBm)
+	}
+
+	return nil
+}
