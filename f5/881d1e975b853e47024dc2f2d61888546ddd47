@@ -1,0 +1,19 @@
+governance_probe_violation.go
+  s_ac0fd30c3953c8::t_d8865eb26cc503 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "f5881d1e975b853e47024dc2f2d61888546ddd47",
+  "prompts": {},
+  "sessions": {
+    "s_ac0fd30c3953c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b2819a3-fb4e-4657-b334-d2adbe5ea80d",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "Peter O'Connor <poconnor@stackoverflow.com>"
+    }
+  }
+}
