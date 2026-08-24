@@ -23,6 +23,8 @@ func newWLANsCmd() *cobra.Command {
 	}
 
 	cmd.AddCommand(newWLANsListCmd())
+	cmd.AddCommand(newWLANsGetCmd())
+	cmd.AddCommand(newWLANsSetCmd())
 	cmd.AddCommand(newWLANsToggleCmd())
 	cmd.AddCommand(newWLANsCreateCmd())
 	cmd.AddCommand(newWLANsUpdateCmd())

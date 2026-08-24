@@ -21,6 +21,10 @@ func newDevicesCmd() *cobra.Command {
 	}
 
 	cmd.AddCommand(newDevicesListCmd())
+	cmd.AddCommand(newDevicesRadiosCmd())
+	cmd.AddCommand(newDevicesNeighborsCmd())
+	cmd.AddCommand(newDevicesSetChannelCmd())
+	cmd.AddCommand(newDevicesSetTxPowerCmd())
 	cmd.AddCommand(newDevicesRebootCmd())
 	cmd.AddCommand(newDevicesRenameCmd())
 	cmd.AddCommand(newDevicesAdoptCmd())

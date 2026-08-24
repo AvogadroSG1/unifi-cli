@@ -24,7 +24,7 @@ func ApplyFilters(data any, filters []string) (any, error) {
 	}
 
 	val := reflect.ValueOf(data)
-	if val.Kind() == reflect.Ptr {
+	if val.Kind() == reflect.Pointer {
 		val = val.Elem()
 	}
 
@@ -37,7 +37,7 @@ func ApplyFilters(data any, filters []string) (any, error) {
 	}
 
 	elemType := val.Type().Elem()
-	if elemType.Kind() == reflect.Ptr {
+	if elemType.Kind() == reflect.Pointer {
 		elemType = elemType.Elem()
 	}
 
@@ -51,7 +51,7 @@ func ApplyFilters(data any, filters []string) (any, error) {
 	for i := range val.Len() {
 		elem := val.Index(i)
 		actual := elem
-		if actual.Kind() == reflect.Ptr {
+		if actual.Kind() == reflect.Pointer {
 			actual = actual.Elem()
 		}
 

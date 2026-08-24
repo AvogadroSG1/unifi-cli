@@ -7,26 +7,61 @@ A Go CLI tool for managing UniFi Network controllers. Ported from the Python-bas
 
 ## Python MCP Reference (source of truth for API details)
 
-The original Python MCP is at `../unifi-network-mcp/`. Key files to consult when implementing new domains:
+The Python MCP this CLI was ported from now lives in the `sirkirby/unifi-mcp` monorepo,
+vendored locally at:
 
-| File | What to extract |
+```
+~/.claude/plugins/marketplaces/unifi-plugins/
+```
+
+Managers are under `packages/unifi-core/src/unifi_core/network/managers/`, pydantic models
+(which replaced the old `src/schemas.py`) under `.../network/models/`, and the MCP tool
+definitions under `apps/network/src/unifi_network_mcp/tools/`.
+
+| File (relative to `packages/unifi-core/src/unifi_core/`) | What to extract |
 |------|----------------|
-| `src/managers/connection_manager.py` | Auth flow, CSRF, UniFi OS detection |
-| `src/managers/client_manager.py` | Client endpoints, fallback logic |
-| `src/managers/firewall_manager.py` | V2 firewall/traffic routes, batch updates |
-| `src/managers/network_manager.py` | Networks + WLANs |
-| `src/managers/device_manager.py` | Device stat/cmd endpoints |
-| `src/managers/system_manager.py` | System, health, settings, backup |
-| `src/managers/event_manager.py` | Events, alarms |
-| `src/managers/stats_manager.py` | Stats endpoints |
-| `src/managers/routing_manager.py` | Static routes |
-| `src/managers/vpn_manager.py` | VPN clients/servers |
-| `src/managers/qos_manager.py` | QoS rules (V2) |
-| `src/managers/traffic_route_manager.py` | Traffic routes (V2) |
-| `src/managers/hotspot_manager.py` | Vouchers |
-| `src/managers/usergroup_manager.py` | User groups |
-| `src/schemas.py` | JSON validation schemas for create/update |
-| `src/config/config.yaml` | Config structure reference |
+| `network/managers/connection_manager.py` | Auth flow, CSRF, UniFi OS detection |
+| `network/managers/client_manager.py` | Client endpoints, fallback logic |
+| `network/managers/firewall_manager.py` | V2 firewall/traffic routes, batch updates |
+| `network/managers/network_manager.py` | Networks + WLANs, write verification |
+| `network/managers/device_manager.py` | Device stat/cmd endpoints, radio updates |
+| `network/managers/switch_manager.py` | Port profiles, port overrides, device config PUT |
+| `network/managers/system_manager.py` | System, health, settings, backup |
+| `network/managers/event_manager.py` | Events, alarms |
+| `network/managers/stats_manager.py` | Stats endpoints |
+| `network/managers/routing_manager.py` | Static routes |
+| `network/managers/vpn_manager.py` | VPN clients/servers |
+| `network/managers/qos_manager.py` | QoS rules (V2) |
+| `network/managers/traffic_route_manager.py` | Traffic routes (V2) |
+| `network/managers/hotspot_manager.py` | Vouchers |
+| `network/managers/usergroup_manager.py` | User groups |
+| `network/models/*.py` | Mutable/read-only field sets, validation, controller aliases |
+| `write_verification.py` | Persisted / unchanged / dropped / coerced classification |
+
+### Controller behaviours worth knowing before adding a mutation
+
+Both are load-bearing and were learned the hard way upstream:
+
+- **A `rc:ok` response does not mean the write landed.** Some controller and UniFi OS
+  versions accept a legacy `rest/` PUT and silently discard it. Mutations should re-read
+  and verify. See `NetworkService.SetWLANConfig` and `DeviceService.UpdateRadio`.
+- **Some fields have implicit dependencies.** A bare `minrate_*_data_rate_kbps` write is
+  recomputed away unless `minrate_setting_preference` is `manual` and the band's enable
+  flag is set. See `ApplyMinRateDependencies`.
+- **`stat/rogueap` only sees channels your APs currently occupy.** An access point reports
+  neighbours on the channel it is tuned to, so a channel no radio sits on returns zero
+  records -- which reads as "clean" and actually means "unmeasured". This produced a real bad
+  channel plan: a 2.4 GHz channel showing 0 neighbours turned out to be the most crowded of
+  the three once an AP moved onto it. `SummariseChannels` takes the occupied-channel set from
+  `OccupiedChannels` and marks each row `Scanned` for exactly this reason. Never read a zero
+  count as clear without checking that flag.
+- **`signal` on `stat/sta` is the uplink the AP hears from the client**, not what the client
+  hears from the AP. Lowering an AP's `tx_power` therefore does not move this number even
+  though it does shrink the cell. Clients also pick their own AP, so a power change alone will
+  not re-home a sticky client -- `clients reconnect` forces the re-selection.
+
+Secrets (`x_passphrase`, `x_iapp_key`) must be round-tripped on the full-object PUT but
+never printed -- use `service.RedactWLAN` on every display path.
 
 ## Quick Reference
 
@@ -138,7 +173,7 @@ System commands are in `cmd/system.go` as a reference. Each domain should follow
 | Domain | V1/V2 | Endpoints |
 |--------|-------|-----------|
 | clients | V1 | `stat/sta` (online), `rest/user` (all), `cmd/stamgr` (commands) |
-| devices | V1 | `stat/device`, `cmd/devmgr` |
+| devices | V1 | `stat/device`, `cmd/devmgr`, `rest/device/{id}` (rename, radio config), `stat/rogueap` (neighbours) |
 | networks | V1 | `rest/networkconf` |
 | wlans | V1 | `rest/wlanconf` |
 | firewall | V2 | `firewall-policies`, `firewall/zones`, `ip-groups` |

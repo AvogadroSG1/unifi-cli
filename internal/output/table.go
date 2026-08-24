@@ -18,7 +18,7 @@ func (f *TableFormatter) Format(w io.Writer, data any) error {
 	val := reflect.ValueOf(data)
 
 	// Handle pointer.
-	if val.Kind() == reflect.Ptr {
+	if val.Kind() == reflect.Pointer {
 		val = val.Elem()
 	}
 
@@ -42,7 +42,7 @@ func (f *TableFormatter) Format(w io.Writer, data any) error {
 	}
 
 	elemType := val.Type().Elem()
-	if elemType.Kind() == reflect.Ptr {
+	if elemType.Kind() == reflect.Pointer {
 		elemType = elemType.Elem()
 	}
 
@@ -56,7 +56,7 @@ func (f *TableFormatter) Format(w io.Writer, data any) error {
 	// Write rows.
 	for i := range val.Len() {
 		elem := val.Index(i)
-		if elem.Kind() == reflect.Ptr {
+		if elem.Kind() == reflect.Pointer {
 			elem = elem.Elem()
 		}
 
