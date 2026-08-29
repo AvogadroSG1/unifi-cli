@@ -1,0 +1,31 @@
+caller-repos.json
+  s_ac0fd30c3953c8::t_9633e0ed6f80f5 1-7
+certs/.gitignore
+  s_ac0fd30c3953c8::t_6bab504672cb04 1-2
+AGENTS.md
+  s_1c21e0b6c4faa8::t_4811626927870d 1-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "76026f5160239d6df41f9570f5ddd670b41c8f61",
+  "prompts": {},
+  "sessions": {
+    "s_1c21e0b6c4faa8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a01fa5-040e-7d32-9faa-52e6d6b724f4",
+        "model": "unknown"
+      },
+      "human_author": "Peter O'Connor <poconnor@stackoverflow.com>"
+    },
+    "s_ac0fd30c3953c8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2b2819a3-fb4e-4657-b334-d2adbe5ea80d",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "Peter O'Connor <poconnor@stackoverflow.com>"
+    }
+  }
+}
