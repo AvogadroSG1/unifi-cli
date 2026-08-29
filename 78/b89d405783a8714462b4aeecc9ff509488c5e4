@@ -1,0 +1,49 @@
+internal/service/system_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 130
+.gitignore
+  s_93a1acaaa50822::t_87dcf8cef56792 34
+internal/service/network_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 79,82
+internal/service/hotspot_service.go
+  s_93a1acaaa50822::t_a72a7a230e1de5 51,88
+  s_93a1acaaa50822::t_45482d4def5440 87
+internal/service/device_service.go
+  s_93a1acaaa50822::t_45482d4def5440 60-61,94-95,109-110
+internal/service/portforward_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 54,57
+internal/service/qos_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 54,57
+internal/service/vpn_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 64,67,79
+internal/service/firewall_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 84,87
+internal/service/trafficroute_service.go
+  s_93a1acaaa50822::t_d67bf3b0d4f668 54,57
+internal/service/client_service.go
+  s_93a1acaaa50822::t_45482d4def5440 112-113,127-128,142-143,194-195
+  s_93a1acaaa50822::t_a72a7a230e1de5 166-167
+internal/service/wlan_config.go
+  s_93a1acaaa50822::t_9c7ba3260c753b 24-26,31-32
+.golangci.yaml
+  s_93a1acaaa50822::t_8c9849789158eb 212-214
+  s_93a1acaaa50822::t_d80ab142f5ba6c 226-229
+internal/service/event_service.go
+  s_93a1acaaa50822::t_5da0b16dfd766c 330,332,338-374
+  s_93a1acaaa50822::t_d0cbf47aceb3d1 375
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "78b89d405783a8714462b4aeecc9ff509488c5e4",
+  "prompts": {},
+  "sessions": {
+    "s_93a1acaaa50822": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0cefde95-6d6c-4cac-823d-67cab5066ba6",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Peter O'Connor <poconnor@stackoverflow.com>"
+    }
+  }
+}
