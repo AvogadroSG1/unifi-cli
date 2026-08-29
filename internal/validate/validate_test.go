@@ -93,3 +93,24 @@ func TestIP(t *testing.T) {
 	require.Error(t, IP("999.999.999.999"))
 	require.Error(t, IP("192.168.1"))
 }
+
+func TestOneOfEach(t *testing.T) {
+	t.Parallel()
+
+	allowed := []string{"LOW", "MEDIUM", "HIGH", "VERY_HIGH"}
+
+	assert.NoError(t, OneOfEach("severity", nil, allowed))
+	assert.NoError(t, OneOfEach("severity", []string{"LOW"}, allowed))
+	assert.NoError(t, OneOfEach("severity", []string{"HIGH", "VERY_HIGH"}, allowed))
+
+	err := OneOfEach("severity", []string{"BOGUS"}, allowed)
+	require.Error(t, err)
+	require.ErrorIs(t, err, ErrNotAllowed)
+	assert.Contains(t, err.Error(), "severity")
+	assert.Contains(t, err.Error(), "BOGUS")
+	assert.Contains(t, err.Error(), "LOW")
+
+	err = OneOfEach("severity", []string{"HIGH", "nope"}, allowed)
+	require.Error(t, err)
+	require.ErrorIs(t, err, ErrNotAllowed)
+}

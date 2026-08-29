@@ -182,7 +182,7 @@ System commands are in `cmd/system.go` as a reference. Each domain should follow
 | qos | V2 | Check `qos_manager.py` for exact path |
 | vpn | V2 | Check `vpn_manager.py` for exact path |
 | routes | V1 | `rest/routing` |
-| events | V1 | `stat/event`, `stat/alarm` |
+| events | V2 (POST `system-log/all`, `system-log/critical`), legacy V1 fallback | `system-log/all`, `system-log/critical`; falls back to `stat/event`, `stat/alarm` when the v2 probe fails |
 | hotspot | V1 | `stat/voucher`, `cmd/hotspot` |
 | usergroups | V1 | `rest/usergroup` |
 | stats | V1 | `stat/sta` (client stats), `stat/device`, `stat/dpi`, `stat/health` |

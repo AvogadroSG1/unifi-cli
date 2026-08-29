@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -38,16 +39,36 @@ func newEventsListCmd() *cobra.Command {
   # List last 10 events from the past week
   unifi events list --limit 10 --within-hours 168
 
+  # Filter to security events matching a search term (requires v2 system-log API)
+  unifi events list --category SECURITY --severity HIGH --severity VERY_HIGH --search camera
+
   # Output as JSON
   unifi events list --output json`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			limit, _ := cmd.Flags().GetInt("limit")
 			withinHours, _ := cmd.Flags().GetInt("within-hours")
+			search, _ := cmd.Flags().GetString("search")
+			severities, _ := cmd.Flags().GetStringSlice("severity")
+			categories, _ := cmd.Flags().GetStringSlice("category")
+
+			if err := validate.OneOfEach("severity", severities, service.AllowedSeverities); err != nil {
+				return err
+			}
+
+			if err := validate.OneOfEach("category", categories, service.AllowedCategories); err != nil {
+				return err
+			}
+
+			filter := service.EventFilter{
+				Search:     search,
+				Severities: severities,
+				Categories: categories,
+			}
 
 			return runWithClient(func(ctx context.Context, client *api.Client, cfg *config.Config) error {
 				svc := service.NewEventService(client)
 
-				events, err := svc.ListEvents(ctx, limit, withinHours)
+				events, err := svc.ListEvents(ctx, limit, withinHours, filter)
 				if err != nil {
 					return err
 				}
@@ -59,6 +80,11 @@ func newEventsListCmd() *cobra.Command {
 
 	cmd.Flags().Int("limit", 100, "Maximum number of events to return")
 	cmd.Flags().Int("within-hours", 24, "Only show events within this many hours")
+	cmd.Flags().String("search", "", "Filter events by search text (requires controller v2 system-log API)")
+	cmd.Flags().StringSlice("severity", nil, "Filter by severity, may be repeated (requires controller v2 system-log API): "+
+		strings.Join(service.AllowedSeverities, ", "))
+	cmd.Flags().StringSlice("category", nil, "Filter by category, may be repeated (requires controller v2 system-log API): "+
+		strings.Join(service.AllowedCategories, ", "))
 	addFilterFlag(cmd)
 
 	return cmd

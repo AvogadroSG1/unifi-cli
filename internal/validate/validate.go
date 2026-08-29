@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -17,6 +18,7 @@ var (
 	ErrPortOutOfRange   = errors.New("invalid port: must be 1-65535")
 	ErrInvalidPortRange = errors.New("invalid port range: start must be less than end")
 	ErrInvalidIP        = errors.New("invalid IP address")
+	ErrNotAllowed       = errors.New("value not allowed")
 )
 
 var macRegex = regexp.MustCompile(`^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$`)
@@ -91,6 +93,17 @@ func PortOrRange(value string) error {
 func IP(value string) error {
 	if net.ParseIP(value) == nil {
 		return fmt.Errorf("%q: %w", value, ErrInvalidIP)
+	}
+
+	return nil
+}
+
+// OneOfEach validates that every value is one of the allowed set.
+func OneOfEach(name string, values, allowed []string) error {
+	for _, value := range values {
+		if !slices.Contains(allowed, value) {
+			return fmt.Errorf("%s: %q is not one of %s: %w", name, value, strings.Join(allowed, ", "), ErrNotAllowed)
+		}
 	}
 
 	return nil
