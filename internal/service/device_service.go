@@ -57,8 +57,8 @@ func (s *DeviceService) LookupByMAC(ctx context.Context, mac string) (*domain.De
 // Reboot restarts a device by MAC address.
 func (s *DeviceService) Reboot(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "restart",
-		"mac": mac,
+		fieldCmd: "restart",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/devmgr", payload)
@@ -91,8 +91,8 @@ func (s *DeviceService) Rename(ctx context.Context, mac, name string) error {
 // Adopt adopts a device by MAC address.
 func (s *DeviceService) Adopt(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "adopt",
-		"mac": mac,
+		fieldCmd: "adopt",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/devmgr", payload)
@@ -106,8 +106,8 @@ func (s *DeviceService) Adopt(ctx context.Context, mac string) error {
 // Upgrade triggers a firmware upgrade for a device by MAC address.
 func (s *DeviceService) Upgrade(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "upgrade",
-		"mac": mac,
+		fieldCmd: "upgrade",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/devmgr", payload)

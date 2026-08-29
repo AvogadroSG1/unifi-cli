@@ -109,8 +109,8 @@ func (s *ClientService) LookupByMAC(ctx context.Context, mac string) (*domain.Cl
 // Block blocks a client by MAC address.
 func (s *ClientService) Block(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "block-sta",
-		"mac": mac,
+		fieldCmd: "block-sta",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
@@ -124,8 +124,8 @@ func (s *ClientService) Block(ctx context.Context, mac string) error {
 // Unblock unblocks a client by MAC address.
 func (s *ClientService) Unblock(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "unblock-sta",
-		"mac": mac,
+		fieldCmd: "unblock-sta",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
@@ -139,8 +139,8 @@ func (s *ClientService) Unblock(ctx context.Context, mac string) error {
 // Reconnect forces a client to disconnect and reconnect.
 func (s *ClientService) Reconnect(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "kick-sta",
-		"mac": mac,
+		fieldCmd: "kick-sta",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/stamgr", payload)
@@ -163,8 +163,8 @@ type AuthorizeGuestParams struct {
 // AuthorizeGuest authorizes a guest client.
 func (s *ClientService) AuthorizeGuest(ctx context.Context, params AuthorizeGuestParams) error {
 	payload := map[string]any{
-		"cmd":     "authorize-guest",
-		"mac":     params.MAC,
+		fieldCmd:  "authorize-guest",
+		fieldMAC:  params.MAC,
 		"minutes": params.Minutes,
 	}
 
@@ -191,8 +191,8 @@ func (s *ClientService) AuthorizeGuest(ctx context.Context, params AuthorizeGues
 // UnauthorizeGuest removes authorization for a guest client.
 func (s *ClientService) UnauthorizeGuest(ctx context.Context, mac string) error {
 	payload := map[string]string{
-		"cmd": "unauthorize-guest",
-		"mac": mac,
+		fieldCmd: "unauthorize-guest",
+		fieldMAC: mac,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/stamgr", payload)

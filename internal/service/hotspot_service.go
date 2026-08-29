@@ -48,7 +48,7 @@ type CreateVoucherParams struct {
 // CreateVoucher creates hotspot vouchers.
 func (s *HotspotService) CreateVoucher(ctx context.Context, params CreateVoucherParams) error {
 	payload := map[string]any{
-		"cmd":    "create-voucher",
+		fieldCmd: "create-voucher",
 		"expire": params.ExpireMinutes,
 		"n":      params.Count,
 	}
@@ -84,8 +84,8 @@ func (s *HotspotService) CreateVoucher(ctx context.Context, params CreateVoucher
 // RevokeVoucher revokes a voucher by ID.
 func (s *HotspotService) RevokeVoucher(ctx context.Context, id string) error {
 	payload := map[string]string{
-		"cmd": "delete-voucher",
-		"_id": id,
+		fieldCmd: "delete-voucher",
+		"_id":    id,
 	}
 
 	_, err := s.client.Post(ctx, "cmd/hotspot", payload)

@@ -209,6 +209,9 @@ linters:
           - gocritic
           - revive
           - err113
+          # Repeated literals in test fixtures (JSON keys, sample values) are
+          # the norm; extracting them hides what the wire format looks like.
+          - goconst
 
       - path: "^cmd/"
         linters:
@@ -220,6 +223,10 @@ linters:
           - funlen
           - gocyclo
           - mnd
+          # Cobra wiring repeats strings coincidentally ("list" as the Use of
+          # unrelated subcommands, flag names as preview labels); a shared
+          # constant would couple commands that merely rhyme.
+          - goconst
 
       - path: main\.go
         linters:

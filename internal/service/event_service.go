@@ -327,37 +327,50 @@ func unwrapSystemLog(data json.RawMessage) (json.RawMessage, error) {
 
 	switch trimmed[0] {
 	case '{':
-		var obj struct {
-			Data json.RawMessage `json:"data"`
-			Logs json.RawMessage `json:"logs"`
-		}
-		if err := json.Unmarshal(trimmed, &obj); err != nil {
-			return nil, fmt.Errorf("unmarshalling system-log object response: %w", err)
-		}
-
-		if obj.Data != nil {
-			return obj.Data, nil
-		}
-
-		if obj.Logs != nil {
-			return obj.Logs, nil
-		}
-
-		return nil, errors.New(`system-log response object has neither "data" nor "logs"`)
+		return unwrapSystemLogObject(trimmed)
 	case '[':
-		var wrapped []struct {
-			Data json.RawMessage `json:"data"`
-		}
-		if err := json.Unmarshal(trimmed, &wrapped); err == nil && len(wrapped) > 0 && wrapped[0].Data != nil {
-			return wrapped[0].Data, nil
-		}
-
-		// Not the wrapped form -- log rows never carry a top-level "data" key,
-		// so this is either a bare row array or an empty array. Return as-is.
-		return trimmed, nil
+		return unwrapSystemLogArray(trimmed), nil
 	default:
 		return nil, errors.New("unrecognised system-log response shape")
 	}
+}
+
+// unwrapSystemLogObject handles the {"data": [...]} and {"logs": [...]}
+// response shapes.
+func unwrapSystemLogObject(trimmed json.RawMessage) (json.RawMessage, error) {
+	var obj struct {
+		Data json.RawMessage `json:"data"`
+		Logs json.RawMessage `json:"logs"`
+	}
+	if err := json.Unmarshal(trimmed, &obj); err != nil {
+		return nil, fmt.Errorf("unmarshalling system-log object response: %w", err)
+	}
+
+	if obj.Data != nil {
+		return obj.Data, nil
+	}
+
+	if obj.Logs != nil {
+		return obj.Logs, nil
+	}
+
+	return nil, errors.New(`system-log response object has neither "data" nor "logs"`)
+}
+
+// unwrapSystemLogArray handles the [{"data": [...], "total_element_count": N}]
+// wrapped-array response shape. Log rows never carry a top-level "data" key,
+// so anything else -- a bare row array or an empty array -- is returned
+// unchanged.
+func unwrapSystemLogArray(trimmed json.RawMessage) json.RawMessage {
+	var wrapped []struct {
+		Data json.RawMessage `json:"data"`
+	}
+
+	if err := json.Unmarshal(trimmed, &wrapped); err != nil || len(wrapped) == 0 || wrapped[0].Data == nil {
+		return trimmed
+	}
+
+	return wrapped[0].Data
 }
 
 // v2Actor is a single entry in a v2 log entry's parameters map, describing

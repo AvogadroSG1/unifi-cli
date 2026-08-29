@@ -127,7 +127,7 @@ func (s *SystemService) UpdateSNMPSettings(ctx context.Context, enabled bool, co
 	}
 
 	payload := map[string]any{
-		"enabled": enabled,
+		fieldEnabled: enabled,
 	}
 
 	if community != "" {

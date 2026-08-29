@@ -21,11 +21,15 @@ var (
 	ErrWLANWriteNotPersisted = errors.New("controller accepted the WLAN update but did not persist it")
 )
 
-// Controller field names used on the WLAN object.
+// Controller field names used on the WLAN object. fieldID, fieldEnabled,
+// fieldCmd, and fieldMAC are also reused as generic payload/response keys by
+// other services in this package (client, device, event, hotspot).
 const (
 	fieldID                       = "_id"
 	fieldName                     = "name"
 	fieldEnabled                  = "enabled"
+	fieldCmd                      = "cmd"
+	fieldMAC                      = "mac"
 	fieldPassphrase               = "x_passphrase"
 	fieldIAPPKey                  = "x_iapp_key"
 	fieldPassword                 = "x_password"

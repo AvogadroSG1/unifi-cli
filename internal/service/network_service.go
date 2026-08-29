@@ -76,10 +76,10 @@ func (s *NetworkService) ToggleWLAN(ctx context.Context, id string) (bool, error
 		return false, err
 	}
 
-	currentEnabled, _ := existing["enabled"].(bool)
+	currentEnabled, _ := existing[fieldEnabled].(bool)
 	newEnabled := !currentEnabled
 
-	payload := map[string]any{"enabled": newEnabled}
+	payload := map[string]any{fieldEnabled: newEnabled}
 
 	_, err = s.client.Put(ctx, "rest/wlanconf/"+id, payload)
 	if err != nil {

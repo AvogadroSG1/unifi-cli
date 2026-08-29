@@ -61,10 +61,10 @@ func (s *VPNService) Toggle(ctx context.Context, id string) (bool, error) {
 		return false, err
 	}
 
-	currentEnabled, _ := existing["enabled"].(bool)
+	currentEnabled, _ := existing[fieldEnabled].(bool)
 	newEnabled := !currentEnabled
 
-	payload := map[string]any{"enabled": newEnabled}
+	payload := map[string]any{fieldEnabled: newEnabled}
 
 	_, err = s.client.Put(ctx, "rest/networkconf/"+id, payload)
 	if err != nil {
@@ -76,7 +76,7 @@ func (s *VPNService) Toggle(ctx context.Context, id string) (bool, error) {
 
 // SetState explicitly sets the enabled state of a VPN configuration.
 func (s *VPNService) SetState(ctx context.Context, id string, enabled bool) error {
-	payload := map[string]any{"enabled": enabled}
+	payload := map[string]any{fieldEnabled: enabled}
 
 	_, err := s.client.Put(ctx, "rest/networkconf/"+id, payload)
 	if err != nil {
