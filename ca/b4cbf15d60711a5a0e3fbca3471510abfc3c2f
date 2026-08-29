@@ -1,0 +1,19 @@
+CLAUDE.md
+  s_93a1acaaa50822::t_839182c7daabd9 62-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "cab4cbf15d60711a5a0e3fbca3471510abfc3c2f",
+  "prompts": {},
+  "sessions": {
+    "s_93a1acaaa50822": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0cefde95-6d6c-4cac-823d-67cab5066ba6",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Peter O'Connor <poconnor@stackoverflow.com>"
+    }
+  }
+}
