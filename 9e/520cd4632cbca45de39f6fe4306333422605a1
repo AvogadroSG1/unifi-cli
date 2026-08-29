@@ -1,0 +1,54 @@
+cmd/events.go
+  s_93a1acaaa50822::t_a898f8968155cc 42-44,50-66,71,83-87
+  s_93a1acaaa50822::t_10f6016f3f58b2 7
+internal/validate/validate_test.go
+  s_93a1acaaa50822::t_7b1571440dbf20 96-116
+internal/validate/validate.go
+  s_93a1acaaa50822::t_95d3d82a58bb60 8
+  s_93a1acaaa50822::t_32a5a658373ab5 100-110
+  s_93a1acaaa50822::t_271b11f6c7f0d5 21
+internal/service/event_service_test.go
+  s_93a1acaaa50822::t_ac18b5639ecebd 138-140
+  s_93a1acaaa50822::t_b203ddb5767563 18-20,25-37
+  s_93a1acaaa50822::t_6e0619c828cc52 326-327,394,475-476
+  s_93a1acaaa50822::t_3ea8f33e7742c5 365-366,369-373
+  s_93a1acaaa50822::t_beaa3b4fd2908c 160-164
+  s_93a1acaaa50822::t_3563ab99117084 182-213
+  s_93a1acaaa50822::t_536de7f2fae168 89-90,93-96,99-103
+  s_93a1acaaa50822::t_43b7af66faa8d3 7,11-12,15-17,21-24,38-39,74,83-88,91-92,97-98,104-137,141-159,165-181,214-325,359-364,367-368,374-393,395-474
+internal/service/event_service.go
+  s_93a1acaaa50822::t_a47ef8635976b5 104,188,252
+  s_93a1acaaa50822::t_9f76acc1c4787b 346,359
+  s_93a1acaaa50822::t_4149b5942cf2d7 7
+  s_93a1acaaa50822::t_0ea37794d23e8b 9-10,16-35,40-44,48-55,60-103,105-116,119-133,135-147,149-151,160,171-172,174-177,179-187,189-205,207-218,224-226,228-231,234,245-251,253-269,271-280,314-322,324,326-345,347-358,360-419,421-433
+  s_93a1acaaa50822::t_6e0619c828cc52 134,152,206,219-223,270,281-285,420
+  s_93a1acaaa50822::t_f6491f1761325b 173,178
+  s_93a1acaaa50822::t_45482d4def5440 289,304
+  s_93a1acaaa50822::t_99fee17cceab67 4
+  s_93a1acaaa50822::t_123f03c2c13baf 323
+  s_93a1acaaa50822::t_f61e4a7821e407 325
+  s_93a1acaaa50822::t_81ad38177e6712 148
+  s_93a1acaaa50822::t_2866fb631fd519 36-39
+  s_93a1acaaa50822::t_a72a7a230e1de5 290
+CLAUDE.md
+  s_93a1acaaa50822::t_4cf095abc85c9b 185
+internal/domain/event.go
+  s_93a1acaaa50822::t_732c548d502c99 5-8
+  s_93a1acaaa50822::t_755940f0dffce8 9-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "9e520cd4632cbca45de39f6fe4306333422605a1",
+  "prompts": {},
+  "sessions": {
+    "s_93a1acaaa50822": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0cefde95-6d6c-4cac-823d-67cab5066ba6",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Peter O'Connor <poconnor@stackoverflow.com>"
+    }
+  }
+}
