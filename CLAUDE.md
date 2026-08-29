@@ -59,6 +59,12 @@ Both are load-bearing and were learned the hard way upstream:
   hears from the AP. Lowering an AP's `tx_power` therefore does not move this number even
   though it does shrink the cell. Clients also pick their own AP, so a power change alone will
   not re-home a sticky client -- `clients reconnect` forces the re-selection.
+- **v2 `system-log` treats empty `severities`/`categories` arrays as "match nothing"**, not
+  "no filter". A request with `[]` returns 200 with zero rows, which reads as a quiet log and
+  actually means the query excluded everything. This bit for real: cobra's `GetStringSlice`
+  returns a non-nil empty slice for an unset flag, so a `== nil` default check let `[]`
+  through and every `events list` came back empty against a controller holding thousands of
+  rows. `listEventsV2` guards with `len(...) == 0` for exactly this reason.
 
 Secrets (`x_passphrase`, `x_iapp_key`) must be round-tripped on the full-object PUT but
 never printed -- use `service.RedactWLAN` on every display path.
