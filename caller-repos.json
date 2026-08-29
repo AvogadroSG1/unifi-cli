@@ -1,0 +1,7 @@
+{
+  "callers": {
+    "dev-hook-pool": [
+      "unifi-cli"
+    ]
+  }
+}
