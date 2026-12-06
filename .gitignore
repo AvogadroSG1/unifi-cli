@@ -32,3 +32,7 @@ Thumbs.db
 # Build
 bin/
 .serena/
+
+
+# APM dependencies
+apm_modules/
