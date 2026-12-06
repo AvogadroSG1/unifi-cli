@@ -1,0 +1,19 @@
+.codex/hooks.json
+  s_7971710f5b234d::t_af6ba360128d6c 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3e90b110906d1336b3e59603ea19f211ccb97a9f",
+  "prompts": {},
+  "sessions": {
+    "s_7971710f5b234d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a06a4b-61d8-7942-b60e-0a9e0a24783a",
+        "model": "unknown"
+      },
+      "human_author": "Peter O'Connor <avogadrosg1@gmail.com>"
+    }
+  }
+}
